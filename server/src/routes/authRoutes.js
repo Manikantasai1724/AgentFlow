@@ -1,0 +1,41 @@
+const express = require('express');
+const { body } = require('express-validator');
+const { register, login, getMe } = require('../controllers/authController');
+const { protect } = require('../middleware/auth');
+const validate = require('../middleware/validate');
+
+const router = express.Router();
+
+// Route for operator / administrator registration
+router.post(
+  '/register',
+  [
+    body('name').trim().notEmpty().withMessage('Name is required'),
+    body('email').trim().isEmail().withMessage('Please provide a valid email address'),
+    body('password')
+      .isLength({ min: 6 })
+      .withMessage('Password must be at least 6 characters long'),
+    body('role')
+      .optional()
+      .isIn(['admin', 'operator'])
+      .withMessage('Role must be either admin or operator'),
+  ],
+  validate,
+  register
+);
+
+// Route for authentication / logging in
+router.post(
+  '/login',
+  [
+    body('email').trim().isEmail().withMessage('Please provide a valid email address'),
+    body('password').notEmpty().withMessage('Password is required'),
+  ],
+  validate,
+  login
+);
+
+// Route to fetch profile details of current session user
+router.get('/me', protect, getMe);
+
+module.exports = router;

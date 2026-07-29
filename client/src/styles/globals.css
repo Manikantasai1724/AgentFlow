@@ -1,0 +1,160 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f3f6fa; /* Soft gray-blue background */
+  --foreground: #0f172a; /* Slate-900 */
+  
+  --card-bg: #ffffff;
+  --card-border: #e2e8f0;
+  --card-shadow: 0 4px 12px 0 rgba(15, 23, 42, 0.04);
+  
+  --accent-primary: #0284c7; /* Professional CCBP blue - Sky-600 */
+  --accent-primary-hover: #0369a1; /* Sky-700 */
+  --accent-secondary: #4f46e5; /* Indigo-600 */
+  
+  --sidebar-bg: #ffffff;
+  --sidebar-border: #e2e8f0;
+  --sidebar-active: #eff6ff; /* soft sky blue */
+  --sidebar-text: #475569;
+  --sidebar-text-active: #0284c7;
+  
+  --header-bg: rgba(255, 255, 255, 0.8);
+  --header-border: #e2e8f0;
+}
+
+.dark {
+  --background: #090d16; /* Deep black-blue */
+  --foreground: #f1f5f9; /* Slate-100 */
+  
+  --card-bg: rgba(15, 23, 42, 0.65);
+  --card-border: rgba(255, 255, 255, 0.06);
+  --card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  
+  --accent-primary: #38bdf8; /* Sky-400 */
+  --accent-primary-hover: #0ea5e9; /* Sky-550 */
+  --accent-secondary: #818cf8; /* Indigo-400 */
+  
+  --sidebar-bg: rgba(15, 23, 42, 0.4);
+  --sidebar-border: rgba(255, 255, 255, 0.06);
+  --sidebar-active: rgba(56, 189, 248, 0.1);
+  --sidebar-text: #94a3b8;
+  --sidebar-text-active: #38bdf8;
+  
+  --header-bg: rgba(9, 13, 22, 0.8);
+  --header-border: rgba(255, 255, 255, 0.06);
+}
+
+@theme inline {
+  --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  
+  --color-brand-bg: var(--background);
+  --color-brand-fg: var(--foreground);
+  --color-card-bg: var(--card-bg);
+  --color-card-border: var(--card-border);
+  
+  --color-accent-indigo: var(--accent-secondary);
+  --color-accent-purple: #a855f7;
+  --color-accent-pink: #ec4899;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: 'Outfit', sans-serif;
+  overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Card layout styling */
+.glass-panel {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.glass-panel-interactive {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-panel-interactive:hover {
+  border-color: var(--accent-primary);
+  box-shadow: 0 12px 24px -10px rgba(2, 132, 199, 0.15);
+  transform: translateY(-2px);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(2, 132, 199, 0.2);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(2, 132, 199, 0.4);
+}
+
+/* React Flow Overrides */
+.react-flow__renderer {
+  background-color: var(--background) !important;
+}
+
+.react-flow__node {
+  border-radius: 16px !important;
+  box-shadow: var(--card-shadow) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.react-flow__handle {
+  width: 8px !important;
+  height: 8px !important;
+  background: var(--accent-primary) !important;
+  border: 2px solid var(--card-bg) !important;
+}
+
+.react-flow__edge-path {
+  stroke: var(--card-border) !important;
+  stroke-width: 2px !important;
+  transition: stroke 0.2s ease;
+}
+
+.react-flow__edge.animated .react-flow__edge-path {
+  stroke-dasharray: 5;
+  animation: dash 10s linear infinite;
+}
+
+@keyframes dash {
+  from {
+    stroke-dashoffset: 200;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Custom fade in micro-animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
