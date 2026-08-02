@@ -11,7 +11,6 @@ import {
   MessageSquare,
   CheckCircle2,
   XCircle,
-  Loader,
   RefreshCw,
   AlertTriangle,
   ArrowRight
@@ -27,7 +26,6 @@ export default function IntegrationsDashboard() {
   const router = useRouter();
   const [connections, setConnections] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
 
   const fetchConnections = async () => {
@@ -38,7 +36,6 @@ export default function IntegrationsDashboard() {
       }
       setLoading(false);
     } catch (err) {
-      setError('Failed to retrieve integration states.');
       setLoading(false);
     }
   };
@@ -46,18 +43,13 @@ export default function IntegrationsDashboard() {
   useEffect(() => {
     fetchConnections();
 
-    // Check for success redirect from OAuth callback url
     if (router.query.success === 'true' && router.query.provider) {
       const provName = router.query.provider;
       const formattedName = provName === 'gmail' ? 'Gmail' :
                             provName === 'sheets' ? 'Google Sheets' :
                             provName === 'slack' ? 'Slack' : 'Discord';
       setToastMessage(`Successfully authorized and linked your ${formattedName} account!`);
-      
-      // Clean query parameters from address bar
       router.replace('/integrations', undefined, { shallow: true });
-      
-      // Clear toast after delay
       setTimeout(() => setToastMessage(null), 5000);
     }
   }, [router.query]);
@@ -69,8 +61,6 @@ export default function IntegrationsDashboard() {
       alert('Your user session is expired. Please login again.');
       return;
     }
-    
-    // Redirect browser to OAuth initiation route passing token
     window.location.href = `${apiBaseUrl}/api/connections/oauth/${provider}?token=${token}`;
   };
 
@@ -87,147 +77,124 @@ export default function IntegrationsDashboard() {
     }
   };
 
-  // Maps icons based on provider catalog
-  const getProviderIcon = (provider) => {
-    switch (provider) {
-      case 'gmail':
-        return <Mail className="text-rose-500" size={24} />;
-      case 'sheets':
-        return <FileSpreadsheet className="text-emerald-500" size={24} />;
-      case 'slack':
-        return <SlackIcon className="text-purple-500" size={24} />;
-      case 'discord':
-        return <MessageSquare className="text-blue-500" size={24} />;
-      default:
-        return <Link2 size={24} />;
-    }
-  };
-
-  const getProviderTitle = (provider) => {
-    switch (provider) {
-      case 'gmail': return 'Google Gmail';
-      case 'sheets': return 'Google Sheets';
-      case 'slack': return 'Slack Workspace';
-      case 'discord': return 'Discord Webhook';
-      default: return provider;
-    }
-  };
-
-  const getProviderDesc = (provider) => {
-    switch (provider) {
-      case 'gmail': return 'Fetch emails, monitor labels, and send update email notifications.';
-      case 'sheets': return 'Monitor grid row updates and append spreadsheet data cells.';
-      case 'slack': return 'Post notifications and alert records into Slack channels.';
-      case 'discord': return 'Stream diagnostic reports and logs directly to Discord servers.';
-      default: return '';
-    }
-  };
+  const providers = [
+    {
+      id: 'gmail',
+      name: 'Gmail Inbox',
+      description: 'Subscribe to incoming customer emails, parse attachments, and trigger autonomous AI response chains.',
+      icon: Mail,
+    },
+    {
+      id: 'sheets',
+      name: 'Google Sheets',
+      description: 'Append rows, read data ranges, and structure extracted lead metrics automatically.',
+      icon: FileSpreadsheet,
+    },
+    {
+      id: 'slack',
+      name: 'Slack Workspaces',
+      description: 'Post structured agent notifications, alert channels, and handle Interactive block actions.',
+      icon: SlackIcon,
+    },
+    {
+      id: 'discord',
+      name: 'Discord Communities',
+      description: 'Dispatch bot webhook announcements and monitor operational system alerts in real-time.',
+      icon: MessageSquare,
+    },
+  ];
 
   return (
     <ProtectedRoute>
       <AppShell>
         <Head>
-          <title>Integrations & OAuth | Agent Flow</title>
+          <title>OAuth Integrations | AgentFlow</title>
         </Head>
 
-        {/* Page Header */}
-        <div className="mb-8 relative flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 flex items-center gap-2.5">
-              <Link2 size={28} className="text-sky-600 dark:text-sky-400" />
-              <span>Third-Party Connections</span>
-            </h1>
-            <p className="text-slate-550 dark:text-slate-400 text-sm mt-1 font-semibold">Manage credentials and OAuth links for visual agent nodes.</p>
-          </div>
-
-          {/* Success Toast */}
-          {toastMessage && (
-            <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 animate-bounce">
-              <CheckCircle2 size={14} />
+        {/* Toast Banner */}
+        {toastMessage && (
+          <div className="mb-6 p-4 rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-semibold flex items-center justify-between shadow-xs">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={16} className="text-emerald-600" />
               <span>{toastMessage}</span>
             </div>
-          )}
+            <button onClick={() => setToastMessage(null)} className="text-emerald-700 font-bold">Dismiss</button>
+          </div>
+        )}
+
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+          <div>
+            <span className="text-xs uppercase tracking-[0.2em] font-mono font-bold text-[#8C8880]">ENTERPRISE CONNECTOR VAULT</span>
+            <h1 className="text-3xl font-bold tracking-tight text-[#181818] mt-1">Third-Party Integrations</h1>
+            <p className="text-[#8C8880] text-sm mt-1 font-medium">Link your production credentials encrypted at rest with hardware HSM support.</p>
+          </div>
+
+          <button
+            onClick={fetchConnections}
+            className="h-11 px-6 rounded-full border border-[#D9D7D0] bg-[#F0EFEB] hover:bg-[#E9E8E4] text-[#181818] text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer"
+          >
+            <RefreshCw size={15} />
+            <span>Check Auth Status</span>
+          </button>
         </div>
 
-        {/* Main Grid content */}
-        {loading && connections.length === 0 ? (
-          <div className="py-24 text-center">
-            <Loader className="animate-spin text-sky-500 dark:text-sky-400 mx-auto mb-4" size={28} />
-            <p className="text-slate-500 dark:text-slate-450 text-sm font-semibold">Loading integration channels...</p>
-          </div>
-        ) : error ? (
-          <div className="py-12 text-center max-w-sm mx-auto">
-            <AlertTriangle className="text-rose-500 mx-auto mb-3" size={32} />
-            <h3 className="font-bold text-slate-800 dark:text-slate-200">Failed to Retrieve Status</h3>
-            <p className="text-slate-550 dark:text-slate-400 text-xs mt-1 leading-relaxed">{error}</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {connections.map((c) => (
-              <div
-                key={c.provider}
-                className="glass-panel p-6 flex flex-col justify-between hover:border-sky-350 dark:hover:border-sky-900/60 transition-all group"
-              >
+        {/* Integrations Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {providers.map((p) => {
+            const IconComp = p.icon;
+            const isConnected = connections.some(c => c.provider === p.id && c.connected);
+            const connDetails = connections.find(c => c.provider === p.id);
+
+            return (
+              <div key={p.id} className="saas-glass-card p-6 sm:p-8 flex flex-col justify-between">
                 <div>
-                  <div className="flex justify-between items-start mb-4">
-                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-850 group-hover:border-sky-100 dark:group-hover:border-sky-950 transition-colors">
-                      {getProviderIcon(c.provider)}
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-12 h-12 rounded-2xl bg-[#F0EFEB] border border-[#D9D7D0] flex items-center justify-center text-[#181818]">
+                      <IconComp size={22} />
                     </div>
-                    
-                    {/* Status Badge */}
-                    {c.connected ? (
-                      <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 select-none">
-                        <CheckCircle2 size={10} /> CONNECTED
+                    {isConnected ? (
+                      <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span>CONNECTED</span>
                       </span>
                     ) : (
-                      <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-450 dark:text-slate-500 border border-slate-200 dark:border-slate-800 select-none">
-                        <XCircle size={10} /> NOT LINKED
+                      <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-[#F0EFEB] text-[#8C8880] border border-[#D9D7D0]">
+                        DISCONNECTED
                       </span>
                     )}
                   </div>
 
-                  <h3 className="font-bold text-slate-800 dark:text-slate-200 text-base group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">{getProviderTitle(c.provider)}</h3>
-                  <p className="text-slate-500 dark:text-slate-400 text-xs mt-1.5 leading-relaxed min-h-[36px] font-semibold">
-                    {getProviderDesc(c.provider)}
-                  </p>
+                  <h3 className="text-xl font-bold text-[#181818] tracking-tight">{p.name}</h3>
+                  <p className="text-sm text-[#8C8880] mt-2 leading-relaxed font-normal">{p.description}</p>
                 </div>
 
-                {/* Footer details & Action */}
-                <div className="border-t border-slate-100 dark:border-slate-850 pt-4 mt-6 flex justify-between items-center text-xs">
-                  <div>
-                    {c.connected ? (
-                      <div className="flex flex-col gap-0.5 select-none">
-                        <span className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wide">Account Identity</span>
-                        <span className="font-bold text-slate-700 dark:text-slate-300 truncate max-w-[150px] sm:max-w-[200px]">
-                          {c.email || 'Authorized Account'}
-                        </span>
-                      </div>
-                    ) : (
-                      <span className="text-slate-400 dark:text-slate-550 select-none italic font-semibold">Unconfigured channel</span>
-                    )}
+                <div className="mt-8 pt-6 border-t border-[#D9D7D0] flex items-center justify-between">
+                  <div className="text-xs text-[#8C8880] font-mono">
+                    {isConnected ? `Linked Account: ${connDetails?.accountName || 'Active Token'}` : 'OAuth 2.0 PKCE Protected'}
                   </div>
 
-                  {c.connected ? (
+                  {isConnected ? (
                     <button
-                      onClick={() => handleDisconnect(c.provider)}
-                      className="px-4 py-2 rounded-xl border border-rose-200 dark:border-rose-500/20 bg-rose-50/50 dark:bg-rose-500/5 hover:bg-rose-100 dark:hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold cursor-pointer transition-all shadow-sm"
+                      onClick={() => handleDisconnect(p.id)}
+                      className="h-10 px-5 rounded-full border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold transition-all cursor-pointer"
                     >
                       Disconnect
                     </button>
                   ) : (
                     <button
-                      onClick={() => handleConnect(c.provider)}
-                      className="px-4 py-2 rounded-xl bg-sky-655 dark:bg-sky-600 hover:bg-sky-700 dark:hover:bg-sky-500 text-white font-bold flex items-center gap-1.5 cursor-pointer transition-all shadow-md shadow-sky-600/10"
+                      onClick={() => handleConnect(p.id)}
+                      className="h-10 px-5 rounded-full bg-[#181818] text-white hover:bg-black text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-xs"
                     >
-                      <span>Connect</span>
-                      <ArrowRight size={12} />
+                      <span>Authorize OAuth</span>
+                      <ArrowRight size={14} />
                     </button>
                   )}
                 </div>
               </div>
-            ))}
-          </div>
-        )}
+            );
+          })}
+        </div>
       </AppShell>
     </ProtectedRoute>
   );

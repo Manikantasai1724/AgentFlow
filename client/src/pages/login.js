@@ -3,50 +3,23 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 import useAuthStore from '../store/authStore';
+import useThemeStore from '../store/themeStore';
 import { ArrowRight, Lock, Mail, Eye, EyeOff, AlertCircle, Sun, Moon } from 'lucide-react';
 
 export default function Login() {
   const router = useRouter();
   const { login, user, loading, error, clearError } = useAuthStore();
+  const { theme, toggleTheme } = useThemeStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [localError, setLocalError] = useState(null);
-  const [theme, setTheme] = useState('light');
 
-  // Initialize theme from localStorage
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedTheme = localStorage.getItem('theme') || 'light';
-      setTheme(savedTheme);
-      if (savedTheme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    }
-  }, []);
-
-  const toggleTheme = () => {
-    const nextTheme = theme === 'light' ? 'dark' : 'light';
-    setTheme(nextTheme);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('theme', nextTheme);
-      if (nextTheme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    }
-  };
-
-  // Clear global auth errors when mounting
   useEffect(() => {
     clearError();
     setLocalError(null);
   }, [clearError]);
 
-  // Redirect if already logged in
   useEffect(() => {
     if (user) {
       router.push('/dashboard');
@@ -71,107 +44,103 @@ export default function Login() {
   return (
     <>
       <Head>
-        <title>Operator Sign In | Agent Flow</title>
+        <title>Operator Sign In | AgentFlow</title>
       </Head>
 
-      <div className="min-h-screen bg-slate-50 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 flex flex-col items-center justify-center p-4 relative overflow-hidden font-sans transition-colors duration-200">
-        {/* Glow Highlights */}
-        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-sky-500/5 dark:bg-sky-500/10 rounded-full blur-[128px] pointer-events-none"></div>
-        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-indigo-500/5 dark:bg-indigo-500/10 rounded-full blur-[128px] pointer-events-none"></div>
-
+      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col items-center justify-center p-6 relative overflow-hidden font-sans transition-colors duration-300 selection:bg-[#181818] selection:text-[#FAF9F5]">
         {/* Floating Theme Toggle in top-right */}
-        <div className="absolute top-4 right-4 z-20">
+        <div className="absolute top-6 right-6 z-20">
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:border-slate-350 dark:hover:border-slate-700 transition-all cursor-pointer shadow-sm"
+            className="w-10 h-10 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-card-soft)] flex items-center justify-center transition-all cursor-pointer shadow-xs"
             aria-label="Toggle theme"
+            title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           >
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            {theme === 'dark' ? <Sun size={18} className="text-amber-400" /> : <Moon size={18} />}
           </button>
         </div>
 
         <div className="w-full max-w-md z-10">
-          <div className="text-center mb-6 select-none">
-            <Link href="/" className="inline-flex items-center gap-2 font-extrabold text-2xl tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 dark:from-sky-400 dark:via-blue-400 dark:to-indigo-400">
-              Agent Flow
+          {/* Logo & Header */}
+          <div className="text-center mb-8 select-none">
+            <Link href="/" className="inline-flex items-center gap-3 group">
+              <div className="w-10 h-10 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] flex items-center justify-center font-mono text-sm font-bold shadow-md">
+                AF
+              </div>
+              <span className="font-bold text-2xl tracking-tight text-[var(--color-text-primary)]">
+                AgentFlow
+              </span>
             </Link>
-            <p className="text-slate-500 dark:text-slate-400 text-sm mt-1 font-semibold">Operator Console Access Portal</p>
+            <p className="text-[var(--color-text-secondary)] text-sm mt-2 font-medium">Operator Console Access Portal</p>
           </div>
 
-          <div className="p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/30 backdrop-blur-md shadow-lg dark:shadow-2xl">
-            <h2 className="text-xl font-bold text-slate-800 dark:text-slate-150 mb-6">Authenticate Session</h2>
+          <div className="saas-glass-card p-8 sm:p-10 bg-[var(--card-bg)]">
+            <h2 className="text-2xl font-bold text-[var(--color-text-primary)] mb-2 tracking-tight">Authenticate Session</h2>
+            <p className="text-sm text-[var(--color-text-secondary)] mb-6">Enter your operator credentials to access the console dashboard.</p>
 
-            {/* Error alerts */}
+            {/* Error alert */}
             {(localError || error) && (
-              <div className="mb-5 p-4 rounded-xl border border-rose-500/20 bg-rose-500/5 text-rose-600 dark:text-rose-300 text-xs font-semibold flex items-start gap-2.5">
+              <div className="mb-6 p-4 rounded-2xl border border-rose-500/20 bg-rose-500/10 text-rose-500 text-xs font-medium flex items-start gap-3">
                 <AlertCircle className="mt-0.5 shrink-0" size={16} />
                 <span>{localError || error}</span>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Floating Label Email Input */}
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
-                  <Mail size={16} />
-                </div>
-                <input
-                  id="email-input"
-                  type="email"
-                  placeholder=" "
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="peer block w-full pl-10 pr-4 py-3 text-sm text-slate-800 dark:text-slate-100 bg-transparent border border-slate-200 dark:border-slate-800 rounded-xl appearance-none focus:outline-none focus:ring-0 focus:border-sky-500 dark:focus:border-sky-400 transition-all font-medium"
-                  required
-                />
-                <label
-                  htmlFor="email-input"
-                  className="absolute text-xs text-slate-400 duration-150 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-white dark:bg-[#0c121e] px-1.5 peer-focus:px-1.5 peer-focus:text-sky-500 dark:peer-focus:text-sky-400 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-placeholder-shown:left-10 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 peer-focus:left-3 pointer-events-none font-semibold transition-all"
-                >
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div>
+                <label className="block text-xs font-mono font-bold text-[var(--color-text-primary)] uppercase tracking-wider mb-2">
                   Email Address
                 </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-[var(--color-text-secondary)] pointer-events-none">
+                    <Mail size={16} />
+                  </div>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="operator@agentflow.ai"
+                    className="w-full pl-11 pr-4 py-3 text-sm text-[var(--color-text-primary)] bg-[var(--color-surface)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] transition-all font-medium"
+                    required
+                  />
+                </div>
               </div>
 
-              {/* Floating Label Password Input */}
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
-                  <Lock size={16} />
-                </div>
-                <input
-                  id="password-input"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder=" "
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="peer block w-full pl-10 pr-10 py-3 text-sm text-slate-800 dark:text-slate-100 bg-transparent border border-slate-200 dark:border-slate-800 rounded-xl appearance-none focus:outline-none focus:ring-0 focus:border-sky-500 dark:focus:border-sky-400 transition-all font-medium"
-                  required
-                />
-                <label
-                  htmlFor="password-input"
-                  className="absolute text-xs text-slate-400 duration-150 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-white dark:bg-[#0c121e] px-1.5 peer-focus:px-1.5 peer-focus:text-sky-500 dark:peer-focus:text-sky-400 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-placeholder-shown:left-10 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 peer-focus:left-3 pointer-events-none font-semibold transition-all"
-                >
+              <div>
+                <label className="block text-xs font-mono font-bold text-[var(--color-text-primary)] uppercase tracking-wider mb-2">
                   Password
                 </label>
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-[var(--color-text-secondary)] pointer-events-none">
+                    <Lock size={16} />
+                  </div>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••••••"
+                    className="w-full pl-11 pr-11 py-3 text-sm text-[var(--color-text-primary)] bg-[var(--color-surface)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] transition-all font-medium"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors"
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
               </div>
 
-              {/* Submit Button */}
               <button
-                id="submit-login-button"
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-sky-600 hover:bg-sky-700 dark:bg-sky-600 dark:hover:bg-sky-500 disabled:opacity-50 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md dark:shadow-sky-600/10 cursor-pointer"
+                className="w-full h-12 bg-[var(--color-text-primary)] hover:opacity-90 disabled:opacity-50 text-[var(--color-canvas)] rounded-full text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer mt-2"
               >
                 {loading ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                    <span>Verifying session...</span>
+                    <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
+                    <span>Authenticating...</span>
                   </>
                 ) : (
                   <>
@@ -182,10 +151,10 @@ export default function Login() {
               </button>
             </form>
 
-            <div className="text-center mt-6">
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+            <div className="text-center mt-8 pt-6 border-t border-[var(--color-border-subtle)]">
+              <p className="text-xs text-[var(--color-text-secondary)]">
                 New system operator?{' '}
-                <Link href="/register" className="text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 font-bold transition-colors">
+                <Link href="/register" className="text-[var(--color-text-primary)] hover:underline font-bold transition-colors">
                   Create Account
                 </Link>
               </p>

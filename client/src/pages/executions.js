@@ -23,7 +23,6 @@ export default function ExecutionsHistory() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   
-  // Search & Filter controls
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
 
@@ -48,43 +47,31 @@ export default function ExecutionsHistory() {
     switch (status) {
       case 'COMPLETED':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-            <CheckCircle2 size={10} /> COMPLETED
+          <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <CheckCircle2 size={11} /> COMPLETED
           </span>
         );
       case 'RUNNING':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
-            <Play size={10} className="animate-pulse" /> RUNNING
+          <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#181818] text-white">
+            <Play size={11} className="animate-pulse" /> RUNNING
           </span>
         );
       case 'RETRYING':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-            <RefreshCw size={10} className="animate-spin" /> RETRYING
+          <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-50 text-amber-700 border border-amber-200">
+            <RefreshCw size={11} className="animate-spin" /> RETRYING
           </span>
         );
       case 'FAILED':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-455 border border-rose-500/20">
-            <AlertTriangle size={10} /> FAILED
-          </span>
-        );
-      case 'PAUSED':
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-405 border border-slate-200 dark:border-slate-700">
-            <Pause size={10} /> PAUSED
-          </span>
-        );
-      case 'CANCELLED':
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-rose-950/20 text-rose-700 dark:text-rose-450 border border-rose-250/20">
-            <XCircle size={10} /> CANCELLED
+          <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-50 text-rose-700 border border-rose-200">
+            <AlertTriangle size={11} /> FAILED
           </span>
         );
       default:
         return (
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-850 text-slate-600 dark:text-slate-400">
+          <span className="px-3 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#F0EFEB] text-[#8C8880] border border-[#D9D7D0]">
             {status}
           </span>
         );
@@ -97,69 +84,62 @@ export default function ExecutionsHistory() {
     return `${(ms / 1000).toFixed(2)}s`;
   };
 
-  // Local filtering logic
-  const filteredExecutions = executions.filter((e) => {
-    const wfName = e.workflow?.name || 'Purged Workflow';
+  const filteredExecutions = executions.filter((item) => {
+    const wfName = item.workflowId?.name || item.workflowSnapshot?.name || 'Workflow';
     const matchesSearch = wfName.toLowerCase().includes(searchTerm.toLowerCase());
-    
     if (statusFilter === 'ALL') return matchesSearch;
-    return matchesSearch && e.status === statusFilter;
+    return matchesSearch && item.status === statusFilter;
   });
 
   return (
     <ProtectedRoute>
       <AppShell>
         <Head>
-          <title>Execution Logs | Agent Flow</title>
+          <title>Execution Audit Logs | AgentFlow</title>
         </Head>
 
-        {/* Page Header */}
+        {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 flex items-center gap-2.5">
-              <Activity size={28} className="text-sky-600 dark:text-sky-400" />
-              <span>Execution History</span>
-            </h1>
-            <p className="text-slate-550 dark:text-slate-400 text-sm mt-1 font-semibold">Audit timeline history for every multi-agent workflow execution.</p>
+            <span className="text-xs uppercase tracking-[0.2em] font-mono font-bold text-[#8C8880]">REAL-TIME AUDIT TRAIL</span>
+            <h1 className="text-3xl font-bold tracking-tight text-[#181818] mt-1">Execution Logs</h1>
+            <p className="text-[#8C8880] text-sm mt-1 font-medium">Full timeline audit of multi-agent runs, retries, and agent events.</p>
           </div>
-          
+
           <button
-            onClick={() => {
-              setLoading(true);
-              fetchExecutions();
-            }}
-            className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:border-slate-300 dark:hover:border-slate-700 transition-colors shadow-sm cursor-pointer"
+            onClick={fetchExecutions}
+            className="h-11 px-6 rounded-full border border-[#D9D7D0] bg-[#F0EFEB] hover:bg-[#E9E8E4] text-[#181818] text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer"
           >
-            <RefreshCw size={16} />
+            <RefreshCw size={15} />
+            <span>Refresh Logs</span>
           </button>
         </div>
 
-        {/* Content Panel */}
-        <div className="glass-panel p-6">
-          {/* Search bar and Filters */}
-          <div className="flex flex-col md:flex-row gap-3 mb-6">
+        <div className="saas-glass-card p-6 sm:p-8">
+          {/* Controls Bar */}
+          <div className="flex flex-col sm:flex-row gap-4 mb-6">
             <div className="relative flex-1">
-              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#8C8880] pointer-events-none">
                 <Search size={15} />
               </span>
               <input
                 type="text"
-                placeholder="Search runs by workflow name..."
+                placeholder="Search executions by workflow title..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 transition-colors placeholder:text-slate-400 dark:text-slate-200"
+                className="w-full pl-10 pr-4 py-2.5 bg-[#F0EFEB] border border-[#D9D7D0] rounded-full text-xs font-medium focus:outline-none focus:border-[#181818] text-[#181818]"
               />
             </div>
             
-            <div className="flex flex-wrap items-center gap-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 p-1 rounded-xl">
-              {['ALL', 'COMPLETED', 'RUNNING', 'FAILED'].map((status) => (
+            <div className="flex items-center gap-1 shrink-0 bg-[#F0EFEB] border border-[#D9D7D0] p-1 rounded-full overflow-x-auto">
+              {['ALL', 'COMPLETED', 'RUNNING', 'RETRYING', 'FAILED'].map((status) => (
                 <button
                   key={status}
                   onClick={() => setStatusFilter(status)}
-                  className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  className={`px-4 py-1.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
                     statusFilter === status
-                      ? 'bg-white dark:bg-slate-850 text-sky-600 dark:text-sky-400 shadow-sm border border-slate-150 dark:border-slate-800'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent'
+                      ? 'bg-[#181818] text-white shadow-xs'
+                      : 'text-[#8C8880] hover:text-[#181818]'
                   }`}
                 >
                   {status}
@@ -169,67 +149,52 @@ export default function ExecutionsHistory() {
           </div>
 
           {loading ? (
-            <div className="py-24 text-center">
-              <Loader className="animate-spin text-sky-500 dark:text-sky-400 mx-auto mb-4" size={28} />
-              <p className="text-slate-500 dark:text-slate-450 text-sm font-semibold">Fetching run records...</p>
-            </div>
-          ) : error ? (
-            <div className="py-12 text-center max-w-sm mx-auto">
-              <AlertTriangle className="text-rose-500 mx-auto mb-3" size={32} />
-              <h3 className="font-bold text-slate-800 dark:text-slate-200">Retrieval Failed</h3>
-              <p className="text-slate-550 dark:text-slate-400 text-xs mt-1 leading-relaxed">{error}</p>
+            <div className="py-20 text-center space-y-3">
+              <div className="w-8 h-8 border-2 border-[#181818] border-t-transparent rounded-full animate-spin mx-auto"></div>
+              <p className="text-xs text-[#8C8880] font-mono">Loading execution logs...</p>
             </div>
           ) : filteredExecutions.length === 0 ? (
-            <div className="py-20 text-center">
-              <Activity className="text-slate-400 dark:text-slate-600 mx-auto mb-3" size={36} />
-              <p className="text-slate-550 dark:text-slate-400 text-sm font-bold">No Executions Registered</p>
-              <p className="text-slate-450 dark:text-slate-500 text-xs mt-1 font-semibold">Launch a workflow run from the builder canvas to generate records.</p>
+            <div className="py-16 text-center border border-dashed border-[#D9D7D0] rounded-2xl">
+              <Activity size={32} className="mx-auto text-[#8C8880] mb-2" />
+              <p className="text-[#8C8880] text-xs font-medium">No execution history found matching your filters.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-slate-150 dark:border-slate-850 bg-white/40 dark:bg-transparent">
-              <table className="w-full text-left text-xs font-semibold select-none border-collapse">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-850 bg-slate-50 dark:bg-[#0c1220]/50 text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-widest">
-                    <th className="py-3.5 px-5">Workflow Name</th>
-                    <th className="py-3.5 px-5">Status</th>
-                    <th className="py-3.5 px-5">Duration</th>
-                    <th className="py-3.5 px-5">Retries</th>
-                    <th className="py-3.5 px-5">Start Time</th>
-                    <th className="py-3.5 px-5 text-right">Canvas Run</th>
+                  <tr className="border-b border-[#D9D7D0] text-[10px] font-mono uppercase tracking-widest text-[#8C8880]">
+                    <th className="pb-3 px-4">Status</th>
+                    <th className="pb-3 px-4">Workflow</th>
+                    <th className="pb-3 px-4">Duration</th>
+                    <th className="pb-3 px-4">Retries</th>
+                    <th className="pb-3 px-4">Executed At</th>
+                    <th className="pb-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-850 text-slate-600 dark:text-slate-350">
-                  {filteredExecutions.map((e) => (
-                    <tr
-                      key={e._id}
-                      className="hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors"
-                    >
-                      <td className="py-4 px-5 font-bold text-slate-800 dark:text-slate-200">
-                        {e.workflow?.name || 'Purged Workflow'}
-                      </td>
-                      <td className="py-4 px-5">
-                        {getStatusBadge(e.status)}
-                      </td>
-                      <td className="py-4 px-5 font-mono text-slate-700 dark:text-slate-300">
-                        {formatDuration(e.duration)}
-                      </td>
-                      <td className="py-4 px-5 font-mono text-slate-700 dark:text-slate-300">
-                        {e.retryCount}
-                      </td>
-                      <td className="py-4 px-5 text-slate-450 dark:text-slate-450">
-                        {new Date(e.createdAt).toLocaleString()}
-                      </td>
-                      <td className="py-4 px-5 text-right">
-                        <Link
-                          href={`/workflows/${e.workflow?._id}?run=${e._id}`}
-                          className="inline-flex items-center gap-1 text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 font-bold transition-colors"
-                        >
-                          <span>Inspect</span>
-                          <ExternalLink size={12} />
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
+                <tbody className="divide-y divide-[#D9D7D0]/60 text-xs">
+                  {filteredExecutions.map((item) => {
+                    const wfName = item.workflowId?.name || item.workflowSnapshot?.name || 'Untitled Workflow';
+                    return (
+                      <tr key={item._id || item.id} className="hover:bg-[#F0EFEB]/50 transition-colors">
+                        <td className="py-4 px-4">{getStatusBadge(item.status)}</td>
+                        <td className="py-4 px-4 font-bold text-[#181818]">{wfName}</td>
+                        <td className="py-4 px-4 font-mono text-[#8C8880]">{formatDuration(item.duration)}</td>
+                        <td className="py-4 px-4 font-mono text-[#8C8880]">{item.retryCount || 0}</td>
+                        <td className="py-4 px-4 font-mono text-[#8C8880]">
+                          {new Date(item.createdAt || Date.now()).toLocaleString()}
+                        </td>
+                        <td className="py-4 px-4 text-right">
+                          <Link
+                            href={`/workflows/${item.workflowId?._id || item.workflowId || 'wf_1'}`}
+                            className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-[#D9D7D0] bg-[#F0EFEB] text-[11px] font-semibold text-[#181818] hover:bg-[#181818] hover:text-white transition-all"
+                          >
+                            <span>Inspect Canvas</span>
+                            <ExternalLink size={12} />
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

@@ -1,14 +1,16 @@
 import "@/styles/globals.css";
 import { useEffect } from "react";
 import useAuthStore from "@/store/authStore";
+import useThemeStore from "@/store/themeStore";
 
 export default function App({ Component, pageProps }) {
   const checkAuth = useAuthStore((state) => state.checkAuth);
+  const initTheme = useThemeStore((state) => state.initTheme);
 
-  // Restore user session immediately on application mount
   useEffect(() => {
     checkAuth();
-  }, [checkAuth]);
+    initTheme();
+  }, [checkAuth, initTheme]);
 
   return <Component {...pageProps} />;
 }

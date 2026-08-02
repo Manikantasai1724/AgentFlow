@@ -14,21 +14,20 @@ import {
   BrainCircuit,
   ListTodo,
   Search,
-  Filter
+  Sliders
 } from 'lucide-react';
 import Link from 'next/link';
 
 export default function Dashboard() {
   const { user } = useAuthStore();
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('ALL'); // ALL, ACTIVE, PAUSED
+  const [statusFilter, setStatusFilter] = useState('ALL');
 
-  // Mock workflows list
   const recentWorkflows = [
     {
       id: 'wf_1',
       name: 'Invoice Processing & Sheet Logging',
-      description: 'Reads incoming invoices from Gmail, extracts totals, and logs to Sheets.',
+      description: 'Reads incoming invoices from Gmail, extracts totals with LLM, and logs to Sheets.',
       status: 'active',
       successRate: '98.5%',
       lastRun: '10 mins ago',
@@ -36,7 +35,7 @@ export default function Dashboard() {
     {
       id: 'wf_2',
       name: 'Slack/Discord Alerts for Site Failures',
-      description: 'Listens for system webhook alerts and notifies engineering channels.',
+      description: 'Listens for system webhook alerts and dispatches priority notifications to ops channels.',
       status: 'active',
       successRate: '100%',
       lastRun: '2 hours ago',
@@ -51,7 +50,6 @@ export default function Dashboard() {
     },
   ];
 
-  // Filter workflows list based on search term & status toggle
   const filteredWorkflows = recentWorkflows.filter((wf) => {
     const matchesSearch = wf.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
                           wf.description.toLowerCase().includes(searchTerm.toLowerCase());
@@ -60,29 +58,24 @@ export default function Dashboard() {
     return matchesSearch && wf.status.toUpperCase() === statusFilter;
   });
 
-  // Mock AI reasoning logs feed
   const aiReasoningLogs = [
     {
       agent: 'PLANNER',
-      badgeColor: 'bg-purple-500/10 text-purple-600 dark:text-purple-300 border-purple-500/20',
       message: 'Constructed new execution path for workflow "Invoice Processing" (ID: wf_1). Dynamic node ordering: Gmail Trigger -> AI Extractor -> Sheet Append.',
       time: 'Just now',
     },
     {
       agent: 'RECOVERY',
-      badgeColor: 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/20',
       message: 'Intercepted connection issue at "Sheet Append" (HTTP 503). Retrying node execution in 3.5 seconds with exponential backoff.',
       time: '3 mins ago',
     },
     {
       agent: 'VALIDATION',
-      badgeColor: 'bg-sky-500/10 text-sky-600 dark:text-sky-300 border-sky-500/20',
       message: 'Validated schema fields for "AI Extractor". Output property "invoiceTotal" matches target schema criteria.',
       time: '10 mins ago',
     },
     {
       agent: 'EXECUTION',
-      badgeColor: 'bg-blue-500/10 text-blue-600 dark:text-blue-300 border-blue-500/20',
       message: 'Triggered step "Post Slack Alert" with payload message: "Alert! Database latency high". Response status code: 200 OK.',
       time: '15 mins ago',
     },
@@ -92,21 +85,22 @@ export default function Dashboard() {
     <ProtectedRoute>
       <AppShell>
         <Head>
-          <title>Console Dashboard | Agent Flow</title>
+          <title>Console Dashboard | AgentFlow</title>
         </Head>
 
         {/* Dashboard Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100">
-              Welcome back, <span className="text-sky-600 dark:text-sky-400">{user?.name || 'Operator'}</span>
+            <span className="text-xs uppercase tracking-[0.2em] font-mono font-bold text-[#8C8880]">OPERATOR CONSOLE</span>
+            <h1 className="text-3xl font-bold tracking-tight text-[#181818] mt-1">
+              Welcome back, <span className="text-[#181818]">{user?.name || 'Operator'}</span>
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 text-sm mt-1 font-semibold">Monitor your multi-agent automations and execution feeds.</p>
+            <p className="text-[#8C8880] text-sm mt-1 font-medium">Monitor active multi-agent chains and live orchestration feeds.</p>
           </div>
           
           <Link
             href="/workflows/builder"
-            className="px-4 py-2.5 rounded-xl text-sm font-bold bg-sky-600 hover:bg-sky-700 dark:bg-sky-600 dark:hover:bg-sky-500 text-white flex items-center gap-2 transition-all shadow-md shadow-sky-600/10"
+            className="h-11 px-6 rounded-full text-sm font-semibold bg-[#181818] hover:bg-black text-[#FAF9F5] flex items-center gap-2 transition-all shadow-md cursor-pointer"
           >
             <BrainCircuit size={16} />
             <span>Generate Visual Workflow</span>
@@ -117,17 +111,19 @@ export default function Dashboard() {
         <MetricGrid />
 
         {/* Core Layout Grid */}
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 items-start">
           {/* Left Column: Recent Workflows */}
           <div className="xl:col-span-2 space-y-6">
-            <div className="glass-panel p-6">
+            <div className="saas-glass-card p-6 sm:p-8">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <div className="flex items-center gap-2">
-                  <ListTodo className="text-sky-600 dark:text-sky-400" size={18} />
-                  <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">Active Workflows</h2>
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-[#F0EFEB] border border-[#D9D7D0] flex items-center justify-center text-[#181818]">
+                    <ListTodo size={16} />
+                  </div>
+                  <h2 className="text-xl font-bold text-[#181818] tracking-tight">Active Workflows</h2>
                 </div>
-                <Link href="/workflows/builder" className="text-xs text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 font-bold flex items-center gap-1">
-                  <span>Create New</span>
+                <Link href="/workflows/builder" className="text-xs font-semibold text-[#181818] hover:text-[#8C8880] flex items-center gap-1">
+                  <span>Build New</span>
                   <ArrowUpRight size={14} />
                 </Link>
               </div>
@@ -135,7 +131,7 @@ export default function Dashboard() {
               {/* Search and Filters Controls Bar */}
               <div className="flex flex-col sm:flex-row gap-3 mb-6">
                 <div className="relative flex-1">
-                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
+                  <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#8C8880] pointer-events-none">
                     <Search size={15} />
                   </span>
                   <input
@@ -143,18 +139,18 @@ export default function Dashboard() {
                     placeholder="Search workflows by title or description..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 transition-colors placeholder:text-slate-400 dark:text-slate-200"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[#F0EFEB] border border-[#D9D7D0] rounded-full text-xs font-medium focus:outline-none focus:border-[#181818] transition-colors placeholder:text-[#8C8880] text-[#181818]"
                   />
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 p-1 rounded-xl">
+                <div className="flex items-center gap-1 shrink-0 bg-[#F0EFEB] border border-[#D9D7D0] p-1 rounded-full">
                   {['ALL', 'ACTIVE', 'PAUSED'].map((status) => (
                     <button
                       key={status}
                       onClick={() => setStatusFilter(status)}
-                      className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                      className={`px-4 py-1.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
                         statusFilter === status
-                          ? 'bg-white dark:bg-slate-850 text-sky-600 dark:text-sky-400 shadow-sm border border-slate-150 dark:border-slate-800'
-                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent'
+                          ? 'bg-[#181818] text-white shadow-xs'
+                          : 'text-[#8C8880] hover:text-[#181818]'
                       }`}
                     >
                       {status}
@@ -166,42 +162,40 @@ export default function Dashboard() {
               {/* Workflows List */}
               <div className="space-y-4">
                 {filteredWorkflows.length === 0 ? (
-                  <div className="text-center py-12 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
-                    <p className="text-slate-550 dark:text-slate-400 text-xs font-semibold">No workflows found matching your filters.</p>
+                  <div className="text-center py-12 border border-dashed border-[#D9D7D0] rounded-2xl">
+                    <p className="text-[#8C8880] text-xs font-medium">No workflows found matching your filter.</p>
                   </div>
                 ) : (
                   filteredWorkflows.map((wf) => (
                     <div
                       key={wf.id}
-                      className="p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/20 hover:border-sky-300 dark:hover:border-sky-900/60 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+                      className="p-5 rounded-2xl border border-[#D9D7D0] bg-white hover:border-[#181818]/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 group shadow-xs"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <h3 className="font-bold text-slate-850 dark:text-slate-200 text-sm group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">{wf.name}</h3>
-                          <span className={`w-1.5 h-1.5 rounded-full ${
+                          <h3 className="font-bold text-[#181818] text-base group-hover:text-[#8C8880] transition-colors">{wf.name}</h3>
+                          <span className={`w-2 h-2 rounded-full ${
                             wf.status === 'active' ? 'bg-emerald-500' : 'bg-amber-500'
                           }`}></span>
-                          <span className={`text-[9px] font-extrabold uppercase tracking-wider ${
-                            wf.status === 'active' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
-                          }`}>
+                          <span className="text-[10px] font-mono uppercase font-bold text-[#8C8880]">
                             {wf.status}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md font-semibold">{wf.description}</p>
+                        <p className="text-xs text-[#8C8880] max-w-md leading-relaxed">{wf.description}</p>
                       </div>
 
-                      <div className="flex items-center gap-5 sm:text-right shrink-0">
-                        <div className="min-w-[70px]">
-                          <span className="text-[9px] text-slate-450 dark:text-slate-500 block uppercase font-bold tracking-wider">Success Rate</span>
-                          <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">{wf.successRate}</span>
+                      <div className="flex items-center gap-6 sm:text-right shrink-0">
+                        <div>
+                          <span className="text-[10px] text-[#8C8880] block uppercase font-mono font-bold">Success Rate</span>
+                          <span className="text-sm font-bold font-mono text-emerald-600">{wf.successRate}</span>
                         </div>
-                        <div className="min-w-[90px]">
-                          <span className="text-[9px] text-slate-450 dark:text-slate-500 block uppercase font-bold tracking-wider">Last Run</span>
-                          <span className="text-xs text-slate-700 dark:text-slate-350 font-bold">{wf.lastRun}</span>
+                        <div>
+                          <span className="text-[10px] text-[#8C8880] block uppercase font-mono font-bold">Last Run</span>
+                          <span className="text-xs text-[#181818] font-medium font-mono">{wf.lastRun}</span>
                         </div>
                         <Link
                           href={`/workflows/${wf.id}`}
-                          className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-455 hover:border-sky-350 dark:hover:border-sky-900 transition-colors shadow-sm"
+                          className="p-2.5 rounded-full border border-[#D9D7D0] bg-[#F0EFEB] text-[#181818] hover:bg-[#181818] hover:text-white transition-colors"
                         >
                           <ExternalLink size={14} />
                         </Link>
@@ -215,22 +209,24 @@ export default function Dashboard() {
 
           {/* Right Column: AI Reasoning Feed */}
           <div className="space-y-6">
-            <div className="glass-panel p-6 flex flex-col">
-              <div className="flex items-center gap-2 mb-6">
-                <Bot className="text-sky-600 dark:text-sky-400 animate-bounce" size={18} />
-                <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">AI Reasoning Feed</h2>
+            <div className="saas-glass-card p-6 sm:p-8 flex flex-col">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-8 h-8 rounded-full bg-[#181818] text-white flex items-center justify-center">
+                  <Bot size={16} />
+                </div>
+                <h2 className="text-xl font-bold text-[#181818] tracking-tight">AI Reasoning Feed</h2>
               </div>
 
               <div className="space-y-4">
                 {aiReasoningLogs.map((log, idx) => (
-                  <div key={idx} className="p-4 rounded-xl border border-slate-150 dark:border-slate-850 bg-slate-50/20 dark:bg-slate-950/30 space-y-2 hover:border-sky-200 dark:hover:border-sky-950 transition-colors">
+                  <div key={idx} className="p-4 rounded-2xl border border-[#D9D7D0] bg-white space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className={`px-2 py-0.5 rounded text-[9px] font-extrabold uppercase border tracking-wider ${log.badgeColor}`}>
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-[#181818] text-white">
                         {log.agent}
                       </span>
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500 font-bold">{log.time}</span>
+                      <span className="text-[10px] text-[#8C8880] font-mono">{log.time}</span>
                     </div>
-                    <p className="text-xs text-slate-650 dark:text-slate-350 leading-relaxed font-mono font-medium">
+                    <p className="text-xs text-[#181818] leading-relaxed font-mono font-medium">
                       {log.message}
                     </p>
                   </div>

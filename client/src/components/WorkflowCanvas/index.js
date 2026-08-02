@@ -43,12 +43,10 @@ export default function WorkflowCanvas() {
       const type = event.dataTransfer.getData('application/reactflow');
       const label = event.dataTransfer.getData('application/reactflow-label');
 
-      // Check dropped element validity
       if (typeof type === 'undefined' || !type) {
         return;
       }
 
-      // Convert page coordinates to React Flow coordinates
       const position = screenToFlowPosition({
         x: event.clientX,
         y: event.clientY,
@@ -56,7 +54,7 @@ export default function WorkflowCanvas() {
 
       const newNode = {
         id: getId(),
-        type: 'default', // default handles visual input/output connections elegantly
+        type: 'default',
         position,
         data: {
           label: label,
@@ -64,28 +62,18 @@ export default function WorkflowCanvas() {
           config: {},
         },
         style: {
-          background: 'var(--card-bg)',
-          color: 'var(--foreground)',
-          border: '1px solid var(--card-border)',
-          borderRadius: '16px',
-          padding: '12px',
+          background: '#ffffff',
+          color: '#181818',
+          border: '1px solid #D9D7D0',
+          borderRadius: '20px',
+          padding: '14px 18px',
           fontSize: '12px',
           fontWeight: '700',
-          width: 180,
-          boxShadow: 'var(--card-shadow)',
+          fontFamily: 'Inter, sans-serif',
+          width: 200,
+          boxShadow: '0 10px 25px -5px rgba(24, 24, 24, 0.08)',
         },
       };
-
-      // Set node border styling colors dynamically based on category
-      if (type.includes('trigger')) {
-        newNode.style.border = '2px solid #0284c7'; // Blue Trigger
-      } else if (type.includes('action')) {
-        newNode.style.border = '2px solid #a855f7'; // Purple Action
-      } else if (type.includes('prompt') || type.includes('sentiment')) {
-        newNode.style.border = '2px solid #ec4899'; // Pink AI
-      } else if (type.includes('branch') || type.includes('delay')) {
-        newNode.style.border = '2px solid #f59e0b'; // Amber Logic
-      }
 
       addNode(newNode);
     },
@@ -100,45 +88,45 @@ export default function WorkflowCanvas() {
     setSelectedNodeId(null);
   }, [setSelectedNodeId]);
 
-  // Inject visual border highlight overlays based on node selection and execution state
   const nodesWithSelection = nodes.map((node) => {
     const isSelected = node.id === selectedNodeId;
     const nodeState = nodeStates[node.id];
     
-    let borderColor = node.style?.borderColor || 'var(--card-border)';
-    let boxShadow = node.style?.boxShadow || 'var(--card-shadow)';
+    let borderColor = node.style?.borderColor || '#D9D7D0';
+    let borderWidth = '1px';
+    let boxShadow = '0 10px 25px -5px rgba(24, 24, 24, 0.08)';
 
     if (isSelected) {
-      borderColor = '#0284c7'; // Selected (Sky Blue CCBP branding)
-      boxShadow = '0 0 15px 2px rgba(2, 132, 199, 0.3)';
+      borderColor = '#181818';
+      borderWidth = '2px';
+      boxShadow = '0 12px 30px -4px rgba(24, 24, 24, 0.2)';
     } else if (nodeState === 'RUNNING') {
-      borderColor = '#f59e0b'; // Running (Amber)
-      boxShadow = '0 0 12px 2px rgba(245, 158, 11, 0.3)';
+      borderColor = '#181818';
+      borderWidth = '2px';
     } else if (nodeState === 'SUCCESS') {
-      borderColor = '#10b981'; // Success (Emerald)
-      boxShadow = '0 0 12px 2px rgba(16, 185, 129, 0.3)';
+      borderColor = '#10b981';
+      borderWidth = '2px';
     } else if (nodeState === 'FAILED') {
-      borderColor = '#ef4444'; // Failed (Rose)
-      boxShadow = '0 0 12px 2px rgba(239, 68, 68, 0.3)';
-    } else if (nodeState === 'RETRYING') {
-      borderColor = '#f97316'; // Retrying (Orange)
-      boxShadow = '0 0 12px 2px rgba(249, 115, 22, 0.3)';
+      borderColor = '#f43f5e';
+      borderWidth = '2px';
     }
 
     return {
       ...node,
       style: {
         ...node.style,
-        background: 'var(--card-bg)',
-        color: 'var(--foreground)',
+        background: '#ffffff',
+        color: '#181818',
         borderColor,
+        borderWidth,
+        borderRadius: '20px',
         boxShadow,
       },
     };
   });
 
   return (
-    <div className="flex-1 h-full relative" ref={reactFlowWrapper}>
+    <div className="flex-1 h-full relative bg-[#FAF9F5]" ref={reactFlowWrapper}>
       <ReactFlow
         nodes={nodesWithSelection}
         edges={edges}
@@ -151,25 +139,20 @@ export default function WorkflowCanvas() {
         onPaneClick={onPaneClick}
         defaultEdgeOptions={{
           animated: true,
-          style: { stroke: '#94a3b8', strokeWidth: 2 },
+          style: { stroke: '#181818', strokeWidth: 2 },
           markerEnd: {
             type: MarkerType.ArrowClosed,
-            color: '#94a3b8',
+            color: '#181818',
           },
         }}
         fitView
       >
-        <Background gap={16} size={1} className="text-slate-200 dark:text-slate-800" />
-        <Controls className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-100 rounded-xl shadow-md transition-colors" />
+        <Background gap={20} size={1} color="#D9D7D0" />
+        <Controls className="bg-white border border-[#D9D7D0] text-[#181818] rounded-2xl shadow-md p-1" />
         <MiniMap
-          style={{ height: 120, background: 'var(--card-bg)', borderRadius: '16px', border: '1px solid var(--card-border)' }}
-          nodeColor={(n) => {
-            if (n.data?.type?.includes('trigger')) return '#0284c7';
-            if (n.data?.type?.includes('action')) return '#a855f7';
-            if (n.data?.type?.includes('prompt')) return '#ec4899';
-            return '#f59e0b';
-          }}
-          maskColor="rgba(15, 23, 42, 0.6)"
+          style={{ height: 120, background: '#FAF9F5', borderRadius: '20px', border: '1px solid #D9D7D0' }}
+          nodeColor={() => '#181818'}
+          maskColor="rgba(250, 249, 245, 0.7)"
         />
       </ReactFlow>
     </div>

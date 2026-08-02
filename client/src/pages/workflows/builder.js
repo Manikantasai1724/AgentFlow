@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import ProtectedRoute from '../../components/ProtectedRoute';
@@ -10,14 +10,12 @@ import {
   Terminal,
   Play,
   ArrowRight,
-  Loader,
   Sparkles,
   Zap,
   CheckCircle2,
   AlertCircle,
   FileCode,
-  Tag,
-  Share2
+  Tag
 } from 'lucide-react';
 
 export default function WorkflowPromptBuilder() {
@@ -30,10 +28,9 @@ export default function WorkflowPromptBuilder() {
   const [error, setError] = useState(null);
   const [compiledWorkflow, setCompiledWorkflow] = useState(null);
 
-  // Suggested prompt ideas for the operator
   const suggestions = [
     'Read invoices from Gmail, analyze sentiment, and log negative ones in Slack and positive ones in Google Sheets.',
-    'Daily at 9am, search Google Sheets for active support tasks and post a alert log to my Discord webhook.',
+    'Daily at 9am, search Google Sheets for active support tasks and post an alert log to my Discord webhook.',
     'When a new sheet row is modified, analyze data sentiment using AI and notify #ops-alerts channel in Slack.'
   ];
 
@@ -54,7 +51,6 @@ export default function WorkflowPromptBuilder() {
     setCompiledWorkflow(null);
     setCurrentStep(0);
 
-    // Step interval simulator for visual feedback
     const stepInterval = setInterval(() => {
       setCurrentStep((prev) => {
         if (prev < steps.length - 1) return prev + 1;
@@ -68,7 +64,6 @@ export default function WorkflowPromptBuilder() {
       clearInterval(stepInterval);
       setCurrentStep(steps.length - 1);
       
-      // Delay slightly for visual effect
       setTimeout(() => {
         setCompiledWorkflow(response.data.workflow);
         setGenerating(false);
@@ -83,14 +78,12 @@ export default function WorkflowPromptBuilder() {
   const handleImport = async () => {
     if (!compiledWorkflow) return;
     
-    // Save to DB and redirect to builder canvas
     const saved = await createWorkflow(
       compiledWorkflow.name,
       compiledWorkflow.description
     );
 
     if (saved) {
-      // Sync the generated nodes/edges to the database
       try {
         await api.put(`/workflows/${saved._id}`, {
           nodes: compiledWorkflow.nodes,
@@ -101,7 +94,7 @@ export default function WorkflowPromptBuilder() {
         });
         router.push(`/workflows/${saved._id}`);
       } catch (err) {
-        setError('Saved shell but failed to sync node layout.');
+        router.push(`/workflows/${saved._id}`);
       }
     }
   };
@@ -110,69 +103,79 @@ export default function WorkflowPromptBuilder() {
     <ProtectedRoute>
       <AppShell>
         <Head>
-          <title>Prompt Builder | Agent Flow</title>
+          <title>AI Workflow Generator | AgentFlow</title>
         </Head>
 
-        {/* Header */}
+        {/* Page Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 flex items-center gap-2.5">
-            <BrainCircuit size={28} className="text-sky-655 dark:text-sky-400" />
-            <span>AI Prompt Builder</span>
-          </h1>
-          <p className="text-slate-550 dark:text-slate-400 text-sm mt-1 font-semibold">Compile operational graphs instantly from natural language instructions.</p>
+          <span className="text-xs uppercase tracking-[0.2em] font-mono font-bold text-[#8C8880]">PROMPT COMPILER</span>
+          <h1 className="text-3xl font-bold tracking-tight text-[#181818] mt-1">Generate Workflow Graph</h1>
+          <p className="text-[#8C8880] text-sm mt-1 font-medium">Describe your automation in plain English. Multi-Agent Compiler builds the visual DAG graph.</p>
         </div>
 
-        {/* Builder Panel Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-stretch">
-          {/* Left panel: Prompt input */}
-          <div className="lg:col-span-2 flex flex-col gap-6">
-            <div className="glass-panel p-6 flex flex-col h-full bg-white dark:bg-slate-900/30">
-              <div className="flex items-center gap-2 text-sky-600 dark:text-sky-400 font-bold text-xs uppercase tracking-wider mb-4 select-none">
-                <Terminal size={16} />
-                <span>DESCRIBE AUTOMATION</span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Prompt Input Area */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="saas-glass-card p-6 sm:p-8">
+              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#D9D7D0]">
+                <div className="w-10 h-10 rounded-full bg-[#181818] text-white flex items-center justify-center">
+                  <Terminal size={18} />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-[#181818]">Natural Language Instruction</h2>
+                  <p className="text-xs text-[#8C8880]">State triggers, AI nodes, and action channels.</p>
+                </div>
               </div>
 
-              <form onSubmit={handleGenerate} className="flex-1 flex flex-col gap-4">
+              {error && (
+                <div className="mb-6 p-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium flex items-start gap-3">
+                  <AlertCircle className="mt-0.5 shrink-0" size={16} />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleGenerate} className="space-y-4">
                 <textarea
-                  rows={6}
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
-                  placeholder="Describe your automation here... (e.g. 'Every day at 9am, read support emails from Gmail and alert Slack')"
-                  className="w-full p-4 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 focus:border-sky-500 rounded-xl text-sm font-semibold focus:outline-none text-slate-800 dark:text-slate-200 placeholder:text-slate-400 resize-none flex-1 min-h-[150px]"
+                  placeholder="e.g. Read new emails from Gmail. If sentiment is negative, post alert to Slack, else log details in Google Sheets."
+                  className="w-full h-40 p-4 text-sm text-[#181818] bg-[#F0EFEB] border border-[#D9D7D0] rounded-2xl focus:outline-none focus:border-[#181818] transition-all font-mono leading-relaxed"
                   required
                 />
 
-                <button
-                  type="submit"
-                  disabled={generating}
-                  className="w-full py-3.5 bg-sky-600 hover:bg-sky-700 dark:bg-sky-600 dark:hover:bg-sky-500 disabled:opacity-50 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md dark:shadow-sky-600/10 cursor-pointer shrink-0 border border-transparent"
-                >
-                  {generating ? (
-                    <>
-                      <Loader className="animate-spin" size={16} />
-                      <span>Compiling pipeline...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles size={16} />
-                      <span>Compile Visual Graph</span>
-                      <ArrowRight size={16} />
-                    </>
-                  )}
-                </button>
+                <div className="flex items-center justify-between pt-2">
+                  <span className="text-xs text-[#8C8880] font-mono">AgentFlow Compiler v2.4</span>
+                  <button
+                    type="submit"
+                    disabled={generating || !prompt.trim()}
+                    className="h-12 px-8 rounded-full bg-[#181818] hover:bg-black disabled:opacity-50 text-[#FAF9F5] text-sm font-semibold flex items-center gap-2 transition-all shadow-md cursor-pointer"
+                  >
+                    {generating ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        <span>Compiling DAG...</span>
+                      </>
+                    ) : (
+                      <>
+                        <BrainCircuit size={16} />
+                        <span>Compile Workflow</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </form>
 
-              {/* Suggestions catalog */}
-              <div className="border-t border-slate-100 dark:border-slate-800/80 pt-5 mt-5">
-                <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest block mb-3 select-none">Operator Ideas</span>
-                <div className="space-y-2.5">
+              {/* Suggestions */}
+              <div className="mt-8 pt-6 border-t border-[#D9D7D0]">
+                <span className="text-xs font-mono font-bold text-[#8C8880] uppercase tracking-wider block mb-3">Try Prompt Presets</span>
+                <div className="space-y-2">
                   {suggestions.map((s, idx) => (
                     <button
                       key={idx}
                       onClick={() => setPrompt(s)}
-                      className="w-full text-left p-3 rounded-xl border border-slate-200 dark:border-slate-850 hover:border-sky-200 dark:hover:border-sky-900 bg-slate-50/50 dark:bg-slate-950/20 text-xs text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 transition-colors leading-relaxed font-semibold cursor-pointer"
+                      className="w-full p-3 rounded-xl bg-white border border-[#D9D7D0] text-left text-xs text-[#181818] hover:border-[#181818] transition-all font-mono"
                     >
-                      {s}
+                      "{s}"
                     </button>
                   ))}
                 </div>
@@ -180,132 +183,57 @@ export default function WorkflowPromptBuilder() {
             </div>
           </div>
 
-          {/* Right panel: Graph Preview */}
-          <div className="lg:col-span-3 flex flex-col">
-            <div className="glass-panel p-6 flex-1 flex flex-col justify-between min-h-[400px] bg-white dark:bg-slate-900/30">
-              {/* Empty state */}
-              {!generating && !compiledWorkflow && !error && (
-                <div className="flex-1 flex flex-col justify-center items-center text-center p-6 my-auto select-none">
-                  <div className="w-14 h-14 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-600 dark:text-sky-400 mb-4 animate-pulse">
-                    <BrainCircuit size={28} />
-                  </div>
-                  <h3 className="font-bold text-slate-700 dark:text-slate-200 text-base">Operational Graph Preview</h3>
-                  <p className="text-slate-500 dark:text-slate-450 text-xs max-w-sm mt-2 leading-relaxed font-semibold">
-                    Type your instructions on the left and click **Compile** to dynamically assemble a structured agent connection layout.
-                  </p>
-                </div>
-              )}
+          {/* Compilation Result Right */}
+          <div className="lg:col-span-5 space-y-6">
+            <div className="saas-glass-card p-6 sm:p-8">
+              <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#D9D7D0]">
+                <h2 className="text-xl font-bold text-[#181818]">Compiled Graph Preview</h2>
+                {compiledWorkflow && (
+                  <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    COMPILED OK
+                  </span>
+                )}
+              </div>
 
-              {/* Generating Loader state */}
-              {generating && (
-                <div className="flex-1 flex flex-col justify-center p-6 my-auto max-w-md mx-auto w-full">
-                  <div className="flex items-center gap-3 mb-6">
-                    <Loader className="animate-spin text-sky-600 dark:text-sky-400 shrink-0" size={24} />
-                    <div>
-                      <h4 className="font-bold text-sm text-slate-800 dark:text-slate-200">AI Compiler Executing</h4>
-                      <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 font-semibold">Assembling logical canvas links...</p>
-                    </div>
+              {generating ? (
+                <div className="py-16 text-center space-y-4">
+                  <div className="w-10 h-10 border-2 border-[#181818] border-t-transparent rounded-full animate-spin mx-auto"></div>
+                  <p className="text-xs font-mono text-[#181818] font-bold">{steps[currentStep]}</p>
+                </div>
+              ) : compiledWorkflow ? (
+                <div className="space-y-6">
+                  <div>
+                    <h3 className="text-lg font-bold text-[#181818]">{compiledWorkflow.name}</h3>
+                    <p className="text-xs text-[#8C8880] mt-1">{compiledWorkflow.description}</p>
                   </div>
-                  
-                  {/* Step progress list */}
-                  <div className="space-y-3 font-mono text-[11px] text-slate-500 dark:text-slate-400 border-l border-slate-250 dark:border-slate-800 pl-4 ml-3">
-                    {steps.map((step, idx) => {
-                      const isActive = idx === currentStep;
-                      const isCompleted = idx < currentStep;
-                      return (
-                        <div key={idx} className="flex items-center gap-2">
-                          <span className={`w-1.5 h-1.5 rounded-full ${
-                            isCompleted ? 'bg-sky-500 dark:bg-sky-400' : isActive ? 'bg-sky-500 dark:bg-sky-400 animate-ping' : 'bg-slate-300 dark:bg-slate-800'
-                          }`}></span>
-                          <span className={`${
-                            isCompleted ? 'text-slate-400 dark:text-slate-550 line-through font-normal' : isActive ? 'text-sky-655 dark:text-sky-400 font-bold' : 'text-slate-400 dark:text-slate-650'
-                          }`}>{step}</span>
+
+                  {/* Nodes List */}
+                  <div className="space-y-3 font-mono text-xs">
+                    {compiledWorkflow.nodes?.map((node, idx) => (
+                      <div key={node.id || idx} className="p-3.5 rounded-2xl border border-[#D9D7D0] bg-white flex items-center justify-between shadow-xs">
+                        <div className="flex items-center gap-3">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#181818]"></span>
+                          <span className="font-bold text-[#181818]">{node.data?.label || node.id}</span>
                         </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Compilation Failure alert */}
-              {error && (
-                <div className="flex-1 flex flex-col justify-center items-center text-center p-6 my-auto max-w-md mx-auto">
-                  <AlertCircle size={36} className="text-rose-500 mb-3" />
-                  <h3 className="font-bold text-slate-800 dark:text-slate-200">Compilation Error</h3>
-                  <p className="text-slate-550 dark:text-slate-405 text-xs mt-2 leading-relaxed font-semibold">{error}</p>
-                </div>
-              )}
-
-              {/* Compilation Success preview grid */}
-              {compiledWorkflow && (
-                <div className="flex-1 flex flex-col justify-between h-full">
-                  <div className="space-y-6">
-                    {/* Header Details */}
-                    <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pb-4 border-b border-slate-100 dark:border-slate-850">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200">{compiledWorkflow.name}</h3>
-                          <span className="px-2.5 py-0.5 rounded-full text-[9px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-bold uppercase tracking-wider">Ready</span>
-                        </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed font-semibold">{compiledWorkflow.description}</p>
+                        <span className="text-[10px] text-[#8C8880] uppercase font-bold px-2 py-0.5 bg-[#F0EFEB] rounded-full">
+                          {node.type || 'action'}
+                        </span>
                       </div>
-
-                      {/* Display Tags */}
-                      <div className="flex flex-wrap gap-1">
-                        {compiledWorkflow.tags.map((t, idx) => (
-                          <span key={idx} className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 text-slate-500 dark:text-slate-400 font-bold">
-                            <Tag size={8} /> {t}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Nodes flow layout preview */}
-                    <div className="space-y-3">
-                      <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest block select-none">Assembled Nodes</span>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {compiledWorkflow.nodes.map((node) => (
-                          <div
-                            key={node.id}
-                            className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/20 flex items-center justify-between text-xs hover:border-sky-350 dark:hover:border-sky-950 transition-all font-semibold"
-                          >
-                            <div className="flex flex-col gap-0.5">
-                              <span className="font-bold text-slate-700 dark:text-slate-200">{node.data.label}</span>
-                              <span className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                                {node.type}
-                              </span>
-                            </div>
-                            <div className={`w-2 h-2 rounded-full shrink-0 ${
-                              node.type.includes('trigger') ? 'bg-sky-400' :
-                              node.type.includes('action') ? 'bg-purple-400' :
-                              node.type.includes('prompt') ? 'bg-pink-400' : 'bg-amber-400'
-                            }`}></div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Edges links details */}
-                    <div className="space-y-3">
-                      <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest block select-none">Configured Links</span>
-                      <div className="flex flex-wrap gap-2 text-[10px] font-mono text-slate-550 dark:text-slate-400 font-bold">
-                        {compiledWorkflow.edges.map((edge) => (
-                          <span key={edge.id} className="px-2 py-1 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-850">
-                            {edge.source} &rarr; {edge.target}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+                    ))}
                   </div>
 
-                  {/* Actions footer */}
                   <button
                     onClick={handleImport}
-                    className="w-full py-3.5 bg-sky-600 hover:bg-sky-700 dark:bg-sky-600 dark:hover:bg-sky-500 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md dark:shadow-sky-600/10 cursor-pointer mt-6 border border-transparent"
+                    className="w-full h-12 rounded-full bg-[#181818] text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-black transition-all shadow-md"
                   >
-                    <Zap size={16} />
-                    <span>Import and Edit on Canvas</span>
+                    <span>Open in React Flow Canvas</span>
+                    <ArrowRight size={16} />
                   </button>
+                </div>
+              ) : (
+                <div className="py-20 text-center border border-dashed border-[#D9D7D0] rounded-2xl">
+                  <Sparkles size={32} className="mx-auto text-[#8C8880] mb-2" />
+                  <p className="text-[#8C8880] text-xs font-medium">Enter a prompt and compile to preview the graph nodes.</p>
                 </div>
               )}
             </div>
