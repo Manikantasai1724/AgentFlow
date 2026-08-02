@@ -1,12 +1,42 @@
 import { create } from 'zustand';
 import api from '../utils/api';
-import { applyNodeChanges, applyEdgeChanges, addEdge } from '@xyflow/react';
+import { applyNodeChanges, applyEdgeChanges, addEdge, NodeChange, EdgeChange, Connection } from '@xyflow/react';
+import { Workflow, WorkflowNode, WorkflowEdge } from '@/types';
 
-const useWorkflowStore = create((set, get) => ({
+interface WorkflowState {
+  workflows: Workflow[];
+  currentWorkflow: Workflow | null;
+  selectedNodeId: string | null;
+  nodeStates: Record<string, 'PENDING' | 'RUNNING' | 'SUCCESS' | 'FAILED'>;
+  loading: boolean;
+  error: string | null;
+
+  setError: (error: string | null) => void;
+  clearError: () => void;
+  setSelectedNodeId: (id: string | null) => void;
+  setNodeState: (nodeId: string, status: 'PENDING' | 'RUNNING' | 'SUCCESS' | 'FAILED') => void;
+  resetNodeStates: () => void;
+  fetchWorkflows: () => Promise<void>;
+  fetchWorkflowById: (id: string) => Promise<void>;
+  createWorkflow: (name: string, description?: string) => Promise<Workflow | null>;
+  saveCurrentWorkflow: () => Promise<boolean>;
+  updateLocalWorkflow: (updates: Partial<Workflow>) => void;
+  duplicateWorkflow: (id: string) => Promise<Workflow | null>;
+  deleteWorkflow: (id: string) => Promise<boolean>;
+  setNodes: (nodes: WorkflowNode[]) => void;
+  setEdges: (edges: WorkflowEdge[]) => void;
+  onNodesChange: (changes: NodeChange[]) => void;
+  onEdgesChange: (changes: EdgeChange[]) => void;
+  onConnect: (connection: Connection) => void;
+  addNode: (node: WorkflowNode) => void;
+  updateNodeConfig: (nodeId: string, configUpdates: Record<string, any>) => void;
+}
+
+const useWorkflowStore = create<WorkflowState>((set, get) => ({
   workflows: [],
   currentWorkflow: null,
   selectedNodeId: null,
-  nodeStates: {}, // records running status of nodes during execution
+  nodeStates: {},
   loading: false,
   error: null,
 
@@ -17,31 +47,28 @@ const useWorkflowStore = create((set, get) => ({
     set((state) => ({ nodeStates: { ...state.nodeStates, [nodeId]: status } })),
   resetNodeStates: () => set({ nodeStates: {} }),
 
-  // Fetch all workflows owned by user
   fetchWorkflows: async () => {
     set({ loading: true, error: null });
     try {
       const response = await api.get('/workflows');
       set({ workflows: response.data.workflows, loading: false });
-    } catch (err) {
+    } catch (err: any) {
       const message = err.response?.data?.message || 'Failed to fetch workflows';
       set({ error: message, loading: false });
     }
   },
 
-  // Fetch single workflow details
   fetchWorkflowById: async (id) => {
     set({ loading: true, error: null, currentWorkflow: null, selectedNodeId: null });
     try {
       const response = await api.get(`/workflows/${id}`);
       set({ currentWorkflow: response.data.workflow, loading: false });
-    } catch (err) {
+    } catch (err: any) {
       const message = err.response?.data?.message || 'Failed to fetch workflow details';
       set({ error: message, loading: false });
     }
   },
 
-  // Create new workflow manually
   createWorkflow: async (name, description = '') => {
     set({ loading: true, error: null });
     try {
@@ -52,14 +79,13 @@ const useWorkflowStore = create((set, get) => ({
         loading: false,
       }));
       return workflow;
-    } catch (err) {
+    } catch (err: any) {
       const message = err.response?.data?.message || 'Failed to create workflow';
       set({ error: message, loading: false });
       return null;
     }
   },
 
-  // Save current workflow state to database
   saveCurrentWorkflow: async () => {
     const { currentWorkflow } = get();
     if (!currentWorkflow) return false;
@@ -70,21 +96,18 @@ const useWorkflowStore = create((set, get) => ({
         name: currentWorkflow.name,
         description: currentWorkflow.description,
         status: currentWorkflow.status,
-        trigger: currentWorkflow.trigger,
         nodes: currentWorkflow.nodes,
         edges: currentWorkflow.edges,
-        tags: currentWorkflow.tags,
       });
       set({ currentWorkflow: response.data.workflow, loading: false });
       return true;
-    } catch (err) {
+    } catch (err: any) {
       const message = err.response?.data?.message || 'Failed to save workflow';
       set({ error: message, loading: false });
       return false;
     }
   },
 
-  // Update current workflow fields locally before saving
   updateLocalWorkflow: (updates) => {
     set((state) => ({
       currentWorkflow: state.currentWorkflow
@@ -93,7 +116,6 @@ const useWorkflowStore = create((set, get) => ({
     }));
   },
 
-  // Duplicate a workflow
   duplicateWorkflow: async (id) => {
     set({ loading: true, error: null });
     try {
@@ -104,14 +126,13 @@ const useWorkflowStore = create((set, get) => ({
         loading: false,
       }));
       return workflow;
-    } catch (err) {
+    } catch (err: any) {
       const message = err.response?.data?.message || 'Failed to duplicate workflow';
       set({ error: message, loading: false });
       return null;
     }
   },
 
-  // Delete a workflow
   deleteWorkflow: async (id) => {
     set({ loading: true, error: null });
     try {
@@ -123,14 +144,13 @@ const useWorkflowStore = create((set, get) => ({
         loading: false,
       }));
       return true;
-    } catch (err) {
+    } catch (err: any) {
       const message = err.response?.data?.message || 'Failed to delete workflow';
       set({ error: message, loading: false });
       return false;
     }
   },
 
-  // React Flow Handlers (Local manipulation of nodes/edges)
   setNodes: (nodes) => {
     set((state) => ({
       currentWorkflow: state.currentWorkflow ? { ...state.currentWorkflow, nodes } : null,
@@ -143,26 +163,26 @@ const useWorkflowStore = create((set, get) => ({
     }));
   },
 
-  onNodesChange: (changes) => {
+  onNodesChange: (changes: any[]) => {
     const { currentWorkflow } = get();
     if (!currentWorkflow) return;
     
     set({
       currentWorkflow: {
         ...currentWorkflow,
-        nodes: applyNodeChanges(changes, currentWorkflow.nodes),
+        nodes: applyNodeChanges(changes, currentWorkflow.nodes as any[]) as unknown as WorkflowNode[],
       },
     });
   },
 
-  onEdgesChange: (changes) => {
+  onEdgesChange: (changes: any[]) => {
     const { currentWorkflow } = get();
     if (!currentWorkflow) return;
 
     set({
       currentWorkflow: {
         ...currentWorkflow,
-        edges: applyEdgeChanges(changes, currentWorkflow.edges),
+        edges: applyEdgeChanges(changes, currentWorkflow.edges as any[]) as unknown as WorkflowEdge[],
       },
     });
   },
@@ -171,18 +191,16 @@ const useWorkflowStore = create((set, get) => ({
     const { currentWorkflow } = get();
     if (!currentWorkflow) return;
 
-    // Default edges to animated to show live flow state
     const animatedConnection = { ...connection, animated: true };
 
     set({
       currentWorkflow: {
         ...currentWorkflow,
-        edges: addEdge(animatedConnection, currentWorkflow.edges),
+        edges: addEdge(animatedConnection, currentWorkflow.edges as any[]) as unknown as WorkflowEdge[],
       },
     });
   },
 
-  // Add a new node to the canvas
   addNode: (node) => {
     const { currentWorkflow } = get();
     if (!currentWorkflow) return;
@@ -195,7 +213,6 @@ const useWorkflowStore = create((set, get) => ({
     });
   },
 
-  // Update configuration parameters for a specific node
   updateNodeConfig: (nodeId, configUpdates) => {
     const { currentWorkflow } = get();
     if (!currentWorkflow) return;

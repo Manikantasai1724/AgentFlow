@@ -7,12 +7,11 @@ import { ArrowRight, Menu, X, Sun, Moon } from 'lucide-react';
 export default function FloatingNavbar() {
   const { user } = useAuthStore();
   const { theme, toggleTheme } = useThemeStore();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   return (
     <header className="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-[1200px]">
       <nav className="floating-header-pill h-[72px] px-6 rounded-full flex items-center justify-between transition-all duration-300">
-        {/* Brand Logo */}
         <Link href="/" className="flex items-center gap-3 group">
           <div className="w-10 h-10 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white group-hover:bg-white group-hover:text-[#181818] transition-all duration-300">
             <span className="font-mono font-extrabold text-sm tracking-tighter">AF</span>
@@ -22,7 +21,6 @@ export default function FloatingNavbar() {
           </span>
         </Link>
 
-        {/* Center Desktop Navigation */}
         <div className="hidden md:flex items-center gap-8 text-sm font-medium text-white/70">
           <a href="#features" className="hover:text-white transition-colors duration-200">
             Agents
@@ -41,9 +39,7 @@ export default function FloatingNavbar() {
           </a>
         </div>
 
-        {/* Right Action Controls & Theme Switcher */}
         <div className="hidden md:flex items-center gap-3">
-          {/* Dark / Light Theme Toggle Pill */}
           <button
             onClick={toggleTheme}
             className="w-10 h-10 rounded-full border border-white/20 bg-white/10 text-white/80 hover:text-white hover:bg-white/20 flex items-center justify-center transition-all cursor-pointer shadow-xs"
@@ -80,7 +76,6 @@ export default function FloatingNavbar() {
           )}
         </div>
 
-        {/* Mobile Toggle */}
         <div className="md:hidden flex items-center gap-2">
           <button
             onClick={toggleTheme}
@@ -99,7 +94,6 @@ export default function FloatingNavbar() {
         </div>
       </nav>
 
-      {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
         <div className="md:hidden mt-3 p-6 rounded-3xl floating-header-pill flex flex-col gap-4 text-white animate-fade-in border border-white/10">
           <a

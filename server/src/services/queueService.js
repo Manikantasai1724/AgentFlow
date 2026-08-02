@@ -17,12 +17,24 @@ const initQueue = () => {
     const connection = new IORedis(REDIS_URL, {
       maxRetriesPerRequest: null,
       enableReadyCheck: false,
-      connectTimeout: 3000, // 3s connect timeout
+      connectTimeout: 2000,
+      lazyConnect: false,
+      retryStrategy(times) {
+        if (times > 2) {
+          // Stop infinite reconnection spam if local Redis server is not running
+          return null;
+        }
+        return 1000;
+      }
     });
 
     connection.on('error', (err) => {
-      if (isRedisAvailable) {
-        console.warn(`[QUEUE] Redis offline: ${err.message}. Falling back to local in-memory async scheduling.`);
+      if (isRedisAvailable || isRedisAvailable === false) {
+        if (err.code === 'ECONNREFUSED') {
+          console.warn('[QUEUE] Redis server not detected on 127.0.0.1:6379. Gracefully operating in local in-memory fallback mode.');
+        } else {
+          console.warn(`[QUEUE] Redis connection note: ${err.message}`);
+        }
         isRedisAvailable = false;
       }
     });
@@ -30,23 +42,25 @@ const initQueue = () => {
     connection.on('connect', () => {
       console.log('[QUEUE] Connected to Redis. BullMQ background queues are active.');
       isRedisAvailable = true;
-    });
 
-    // Configure BullMQ Queue
-    executionQueue = new Queue('workflow-executions', { connection });
-
-    // Configure BullMQ Worker
-    executionWorker = new Worker('workflow-executions', async (job) => {
-      const { executionId } = job.data;
-      console.log(`[WORKER] Running background execution job for Run ID: ${executionId}`);
-      await runOrchestrator(executionId);
-    }, {
-      connection,
-      concurrency: 5 // Process up to 5 runs in parallel
+      // Configure BullMQ Queue & Worker only when Redis connection succeeds
+      try {
+        executionQueue = new Queue('workflow-executions', { connection });
+        executionWorker = new Worker('workflow-executions', async (job) => {
+          const { executionId } = job.data;
+          console.log(`[WORKER] Running background execution job for Run ID: ${executionId}`);
+          await runOrchestrator(executionId);
+        }, {
+          connection,
+          concurrency: 5
+        });
+      } catch (err) {
+        console.warn(`[QUEUE] BullMQ setup note: ${err.message}`);
+      }
     });
 
   } catch (err) {
-    console.warn(`[QUEUE] BullMQ setup failed: ${err.message}. Gracefully degraded to direct memory execution.`);
+    console.warn(`[QUEUE] BullMQ setup failed: ${err.message}. Operating in direct memory execution mode.`);
     isRedisAvailable = false;
   }
 };

@@ -24,37 +24,16 @@ export default function Home() {
       </Head>
 
       <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] relative overflow-x-hidden transition-colors duration-300 selection:bg-[#181818] selection:text-[#FAF9F5] dark:selection:bg-[#FAF9F5] dark:selection:text-[#181818]">
-        {/* Floating Navbar */}
         <FloatingNavbar />
-
-        {/* Hero Section */}
         <HeroSection />
-
-        {/* Enterprise Brand Logo Cloud */}
         <LogoCloudSection />
-
-        {/* Artistic Floating Collage Composition (Signature Section) */}
         <FloatingCollageSection />
-
-        {/* Large Editorial Statement Block */}
         <EditorialStatementSection />
-
-        {/* Alternating Layout Feature Block */}
         <AlternatingFeaturesSection />
-
-        {/* Tabbed Built For Teams Showcase */}
         <BuiltForTeamsSection />
-
-        {/* Minimal Editorial Testimonial */}
         <TestimonialSection />
-
-        {/* Editorial Latest Updates Grid */}
         <LatestUpdatesSection />
-
-        {/* Final CTA Section */}
         <FinalCTASection />
-
-        {/* Enterprise Dark Footer with 40px rounded top corners */}
         <FooterSection />
       </div>
     </>

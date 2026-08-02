@@ -36,9 +36,10 @@ export default function FloatingCollageSection() {
           initial={{ opacity: 0, y: 30, rotate: -2.8 }}
           whileInView={{ opacity: 1, y: 0, rotate: -2.8 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.1 }}
           animate={{ y: [0, -8, 0] }}
           transition={{
+            duration: 0.8,
+            delay: 0.1,
             y: { duration: 5, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }
           }}
           className="absolute top-0 left-[3%] sm:left-[7%] lg:left-[11%] z-20 w-[270px] sm:w-[310px] p-5 saas-glass-card rotate-[-2.8deg]"
@@ -65,9 +66,10 @@ export default function FloatingCollageSection() {
           initial={{ opacity: 0, y: 30, rotate: 2.2 }}
           whileInView={{ opacity: 1, y: 0, rotate: 2.2 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.2 }}
           animate={{ y: [0, -10, 0] }}
           transition={{
+            duration: 0.8,
+            delay: 0.2,
             y: { duration: 6, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }
           }}
           className="absolute top-4 right-[3%] sm:right-[7%] lg:right-[11%] z-20 w-[250px] sm:w-[280px] h-[180px] p-4 saas-glass-card rotate-[2.2deg]"
@@ -91,9 +93,10 @@ export default function FloatingCollageSection() {
           initial={{ opacity: 0, x: -30, rotate: -3 }}
           whileInView={{ opacity: 1, x: 0, rotate: -3 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.3 }}
           animate={{ y: [0, -12, 0] }}
           transition={{
+            duration: 0.8,
+            delay: 0.3,
             y: { duration: 5.5, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }
           }}
           className="absolute top-[38%] left-[1%] sm:left-[3%] lg:left-[7%] z-30 w-[290px] sm:w-[330px] p-4 saas-glass-card rotate-[-3deg]"
@@ -119,9 +122,10 @@ export default function FloatingCollageSection() {
           initial={{ opacity: 0, x: 30, rotate: 1.8 }}
           whileInView={{ opacity: 1, x: 0, rotate: 1.8 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.4 }}
           animate={{ y: [0, -9, 0] }}
           transition={{
+            duration: 0.8,
+            delay: 0.4,
             y: { duration: 4.8, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }
           }}
           className="absolute top-[40%] right-[1%] sm:right-[3%] lg:right-[6%] z-30 w-[280px] sm:w-[310px] p-4 saas-glass-card rotate-[1.8deg]"
@@ -150,9 +154,10 @@ export default function FloatingCollageSection() {
           initial={{ opacity: 0, y: 30, rotate: -1.5 }}
           whileInView={{ opacity: 1, y: 0, rotate: -1.5 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.5 }}
           animate={{ y: [0, -11, 0] }}
           transition={{
+            duration: 0.8,
+            delay: 0.5,
             y: { duration: 6.2, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }
           }}
           className="absolute bottom-4 left-[4%] sm:left-[9%] lg:left-[13%] z-20 w-[280px] sm:w-[310px] p-5 saas-glass-card rotate-[-1.5deg]"
@@ -175,9 +180,10 @@ export default function FloatingCollageSection() {
           initial={{ opacity: 0, y: 30, rotate: 2.8 }}
           whileInView={{ opacity: 1, y: 0, rotate: 2.8 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.6 }}
           animate={{ y: [0, -7, 0] }}
           transition={{
+            duration: 0.8,
+            delay: 0.6,
             y: { duration: 5.2, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }
           }}
           className="absolute bottom-0 right-[4%] sm:right-[9%] lg:right-[12%] z-20 w-[290px] sm:w-[320px] p-5 saas-glass-card rotate-[2.8deg]"

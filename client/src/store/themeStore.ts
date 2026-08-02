@@ -1,12 +1,20 @@
 import { create } from 'zustand';
+import { ThemeMode } from '@/types';
 
-const useThemeStore = create((set, get) => ({
+interface ThemeState {
+  theme: ThemeMode;
+  initTheme: () => void;
+  toggleTheme: () => void;
+  setTheme: (newTheme: ThemeMode) => void;
+}
+
+const useThemeStore = create<ThemeState>((set, get) => ({
   theme: 'light',
   
   initTheme: () => {
     if (typeof window !== 'undefined') {
-      const savedTheme = localStorage.getItem('theme');
-      let initialTheme = 'light';
+      const savedTheme = localStorage.getItem('theme') as ThemeMode | null;
+      let initialTheme: ThemeMode = 'light';
       
       if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
         initialTheme = 'dark';
@@ -22,7 +30,7 @@ const useThemeStore = create((set, get) => ({
 
   toggleTheme: () => {
     const currentTheme = get().theme;
-    const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
+    const nextTheme: ThemeMode = currentTheme === 'light' ? 'dark' : 'light';
     
     if (typeof window !== 'undefined') {
       localStorage.setItem('theme', nextTheme);
@@ -36,7 +44,7 @@ const useThemeStore = create((set, get) => ({
     set({ theme: nextTheme });
   },
 
-  setTheme: (newTheme) => {
+  setTheme: (newTheme: ThemeMode) => {
     if (typeof window !== 'undefined') {
       localStorage.setItem('theme', newTheme);
       if (newTheme === 'dark') {
