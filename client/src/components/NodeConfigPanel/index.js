@@ -18,12 +18,12 @@ export default function NodeConfigPanel() {
 
   if (!node) {
     return (
-      <div className="w-80 border-l border-[#D9D7D0] bg-[#F0EFEB] p-6 flex flex-col justify-center items-center text-center shrink-0 select-none">
-        <div className="w-12 h-12 rounded-full bg-white border border-[#D9D7D0] flex items-center justify-center text-[#8C8880] mb-3">
+      <div className="w-80 border-l border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 flex flex-col justify-center items-center text-center shrink-0 select-none">
+        <div className="w-12 h-12 rounded-full bg-[var(--card-bg)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-text-secondary)] mb-3">
           <Sliders size={20} />
         </div>
-        <p className="text-sm font-bold text-[#181818]">No Node Selected</p>
-        <p className="text-xs text-[#8C8880] mt-1 max-w-[200px] leading-relaxed">Select any node on the canvas to configure its execution parameters.</p>
+        <p className="text-sm font-bold text-[var(--color-text-primary)]">No Node Selected</p>
+        <p className="text-xs text-[var(--color-text-secondary)] mt-1 max-w-[200px] leading-relaxed">Select any node on the canvas to configure its execution parameters.</p>
       </div>
     );
   }
@@ -56,16 +56,16 @@ export default function NodeConfigPanel() {
   };
 
   return (
-    <div className="w-80 border-l border-[#D9D7D0] bg-[#F0EFEB] p-5 flex flex-col gap-5 overflow-y-auto shrink-0 select-none">
+    <div className="w-80 border-l border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5 flex flex-col gap-5 overflow-y-auto shrink-0 select-none">
       {/* Panel Header */}
-      <div className="flex items-center justify-between border-b border-[#D9D7D0] pb-3">
+      <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] pb-3">
         <div className="flex items-center gap-2">
-          <Sliders className="text-[#181818]" size={16} />
-          <h3 className="font-bold text-sm text-[#181818]">Configure Node</h3>
+          <Sliders className="text-[var(--color-text-primary)]" size={16} />
+          <h3 className="font-bold text-sm text-[var(--color-text-primary)]">Configure Node</h3>
         </div>
         <button
           onClick={() => setSelectedNodeId(null)}
-          className="text-[#8C8880] hover:text-[#181818] p-1.5 rounded-full border border-[#D9D7D0] bg-white cursor-pointer"
+          className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] p-1.5 rounded-full border border-[var(--color-border-subtle)] bg-[var(--card-bg)] cursor-pointer"
         >
           <X size={14} />
         </button>
@@ -73,55 +73,192 @@ export default function NodeConfigPanel() {
 
       <div className="flex-1 flex flex-col gap-5">
         <div>
-          <label className="block text-[10px] font-mono font-bold text-[#8C8880] uppercase tracking-wider mb-1.5">
+          <label className="block text-[10px] font-mono font-bold text-[var(--color-text-secondary)] uppercase tracking-wider mb-1.5">
             Node Label
           </label>
           <input
             type="text"
             value={nodeLabel}
             onChange={handleLabelChange}
-            className="w-full px-3.5 py-2.5 text-xs text-[#181818] bg-white border border-[#D9D7D0] rounded-2xl focus:outline-none focus:border-[#181818] font-bold"
+            className="w-full px-3.5 py-2.5 text-xs text-[var(--color-text-primary)] bg-[var(--card-bg)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] font-bold"
           />
         </div>
 
-        <div className="p-3.5 rounded-2xl border border-[#D9D7D0] bg-white flex items-start gap-2.5">
-          <Info size={14} className="text-[#181818] shrink-0 mt-0.5" />
+        <div className="p-3.5 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--card-bg)] flex items-start gap-2.5">
+          <Info size={14} className="text-[var(--color-text-primary)] shrink-0 mt-0.5" />
           <div>
-            <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-[#8C8880] block">Node Metadata</span>
-            <span className="text-xs font-mono font-bold text-[#181818] block mt-0.5">{node.type || 'Custom Action'}</span>
+            <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)] block">Node Metadata</span>
+            <span className="text-xs font-mono font-bold text-[var(--color-text-primary)] block mt-0.5">{node.type || 'Custom Action'}</span>
           </div>
         </div>
 
         {/* Dynamic configuration options */}
         <div className="space-y-4 pt-2">
-          <span className="text-[10px] font-mono font-bold text-[#8C8880] uppercase tracking-widest block">Parameter Settings</span>
+          <span className="text-[10px] font-mono font-bold text-[var(--color-text-secondary)] uppercase tracking-widest block">Parameter Settings</span>
 
-          <div>
-            <label className="block text-xs font-mono text-[#8C8880] mb-1.5">Prompt / Action Text</label>
-            <textarea
-              value={config.prompt || config.text || ''}
-              onChange={(e) => handleConfigChange(node.type?.includes('llm') ? 'prompt' : 'text', e.target.value)}
-              placeholder="Enter node execution parameters..."
-              className="w-full h-24 p-3 text-xs text-[#181818] bg-white border border-[#D9D7D0] rounded-2xl focus:outline-none focus:border-[#181818] font-mono"
-            />
-          </div>
+          {/* 1. DISCORD ACTION */}
+          {node.type === 'discord-action' && (
+            <>
+              <div>
+                <label className="block text-xs font-mono text-[var(--color-text-secondary)] mb-1.5">Discord Webhook URL (Live)</label>
+                <input
+                  type="url"
+                  value={config.webhookUrl || ''}
+                  onChange={(e) => handleConfigChange('webhookUrl', e.target.value)}
+                  placeholder="https://discord.com/api/webhooks/..."
+                  className="w-full px-3.5 py-2 text-xs text-[var(--color-text-primary)] bg-[var(--card-bg)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] font-mono"
+                />
+                <span className="text-[10px] text-[var(--color-text-secondary)] mt-1 block">Paste your Discord webhook for instant live delivery.</span>
+              </div>
+              <div>
+                <label className="block text-xs font-mono text-[var(--color-text-secondary)] mb-1.5">Message Content</label>
+                <textarea
+                  value={config.content || config.text || ''}
+                  onChange={(e) => handleConfigChange('content', e.target.value)}
+                  placeholder="⚡ Workflow Alert: {{input}}"
+                  className="w-full h-24 p-3 text-xs text-[var(--color-text-primary)] bg-[var(--card-bg)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] font-mono"
+                />
+              </div>
+            </>
+          )}
 
-          <div>
-            <label className="block text-xs font-mono text-[#8C8880] mb-1.5">Target Destination / Recipient</label>
-            <input
-              type="text"
-              value={config.recipient || config.channel || ''}
-              onChange={(e) => handleConfigChange(node.type?.includes('gmail') ? 'recipient' : 'channel', e.target.value)}
-              placeholder="#urgent-ops / user@domain.com"
-              className="w-full px-3.5 py-2 text-xs text-[#181818] bg-white border border-[#D9D7D0] rounded-2xl focus:outline-none focus:border-[#181818] font-mono"
-            />
-          </div>
+          {/* 2. SLACK ACTION */}
+          {node.type === 'slack-action' && (
+            <>
+              <div>
+                <label className="block text-xs font-mono text-[var(--color-text-secondary)] mb-1.5">Slack Webhook URL / Channel</label>
+                <input
+                  type="text"
+                  value={config.webhookUrl || config.channel || ''}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (val.startsWith('http')) handleConfigChange('webhookUrl', val);
+                    else handleConfigChange('channel', val);
+                  }}
+                  placeholder="https://hooks.slack.com/services/... or #ops"
+                  className="w-full px-3.5 py-2 text-xs text-[var(--color-text-primary)] bg-[var(--card-bg)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-mono text-[var(--color-text-secondary)] mb-1.5">Message Text</label>
+                <textarea
+                  value={config.text || config.content || ''}
+                  onChange={(e) => handleConfigChange('text', e.target.value)}
+                  placeholder="Alert: Step executed with result: {{input}}"
+                  className="w-full h-24 p-3 text-xs text-[var(--color-text-primary)] bg-[var(--card-bg)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] font-mono"
+                />
+              </div>
+            </>
+          )}
+
+          {/* 3. HTTP / WEBHOOK ACTION */}
+          {(node.type === 'http-action' || node.type === 'webhook-action') && (
+            <>
+              <div>
+                <label className="block text-xs font-mono text-[var(--color-text-secondary)] mb-1.5">API Endpoint URL</label>
+                <input
+                  type="url"
+                  value={config.url || config.endpoint || ''}
+                  onChange={(e) => handleConfigChange('url', e.target.value)}
+                  placeholder="https://api.example.com/v1/events"
+                  className="w-full px-3.5 py-2 text-xs text-[var(--color-text-primary)] bg-[var(--card-bg)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] font-mono"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-xs font-mono text-[var(--color-text-secondary)] mb-1.5">HTTP Method</label>
+                  <select
+                    value={config.method || 'POST'}
+                    onChange={(e) => handleConfigChange('method', e.target.value)}
+                    className="w-full px-3 py-2 text-xs text-[var(--color-text-primary)] bg-[var(--card-bg)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none font-mono"
+                  >
+                    <option value="POST">POST</option>
+                    <option value="GET">GET</option>
+                    <option value="PUT">PUT</option>
+                    <option value="DELETE">DELETE</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-mono text-[var(--color-text-secondary)] mb-1.5">Request Body / JSON</label>
+                <textarea
+                  value={config.body || config.payload || ''}
+                  onChange={(e) => handleConfigChange('body', e.target.value)}
+                  placeholder='{"event": "trigger", "data": "{{input}}"}'
+                  className="w-full h-24 p-3 text-xs text-[var(--color-text-primary)] bg-[var(--card-bg)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] font-mono"
+                />
+              </div>
+            </>
+          )}
+
+          {/* 4. GMAIL ACTION */}
+          {node.type === 'gmail-action' && (
+            <>
+              <div>
+                <label className="block text-xs font-mono text-[var(--color-text-secondary)] mb-1.5">Recipient Email (To)</label>
+                <input
+                  type="email"
+                  value={config.to || config.recipient || ''}
+                  onChange={(e) => handleConfigChange('to', e.target.value)}
+                  placeholder="recipient@company.com"
+                  className="w-full px-3.5 py-2 text-xs text-[var(--color-text-primary)] bg-[var(--card-bg)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-mono text-[var(--color-text-secondary)] mb-1.5">Email Subject</label>
+                <input
+                  type="text"
+                  value={config.subject || ''}
+                  onChange={(e) => handleConfigChange('subject', e.target.value)}
+                  placeholder="Automated Workflow Notice"
+                  className="w-full px-3.5 py-2 text-xs text-[var(--color-text-primary)] bg-[var(--card-bg)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-mono text-[var(--color-text-secondary)] mb-1.5">Email Body</label>
+                <textarea
+                  value={config.body || config.text || ''}
+                  onChange={(e) => handleConfigChange('body', e.target.value)}
+                  placeholder="Hello, here is the automated report: {{input}}"
+                  className="w-full h-24 p-3 text-xs text-[var(--color-text-primary)] bg-[var(--card-bg)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] font-mono"
+                />
+              </div>
+            </>
+          )}
+
+          {/* 5. DEFAULT / OTHER NODES */}
+          {!['discord-action', 'slack-action', 'http-action', 'webhook-action', 'gmail-action'].includes(node.type) && (
+            <>
+              <div>
+                <label className="block text-xs font-mono text-[var(--color-text-secondary)] mb-1.5">
+                  {node.type?.includes('llm') ? 'AI Instruction / Prompt' : 'Action Parameter'}
+                </label>
+                <textarea
+                  value={config.prompt || config.text || ''}
+                  onChange={(e) => handleConfigChange(node.type?.includes('llm') ? 'prompt' : 'text', e.target.value)}
+                  placeholder="Enter parameters or instructions (use {{input}} for upstream data)..."
+                  className="w-full h-24 p-3 text-xs text-[var(--color-text-primary)] bg-[var(--card-bg)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-mono text-[var(--color-text-secondary)] mb-1.5">Target Destination / Identifier</label>
+                <input
+                  type="text"
+                  value={config.recipient || config.channel || config.spreadsheetId || ''}
+                  onChange={(e) => handleConfigChange(node.type?.includes('sheets') ? 'spreadsheetId' : 'channel', e.target.value)}
+                  placeholder="Identifier or target channel..."
+                  className="w-full px-3.5 py-2 text-xs text-[var(--color-text-primary)] bg-[var(--card-bg)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] font-mono"
+                />
+              </div>
+            </>
+          )}
         </div>
 
-        <div className="mt-auto pt-6 border-t border-[#D9D7D0]">
+        <div className="mt-auto pt-6 border-t border-[var(--color-border-subtle)]">
           <button
             onClick={handleDeleteNode}
-            className="w-full h-11 rounded-full border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer"
+            className="w-full h-11 rounded-full border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300 text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer"
           >
             <Trash2 size={14} />
             <span>Remove Node</span>

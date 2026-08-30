@@ -91,16 +91,16 @@ export default function Dashboard() {
         {/* Dashboard Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
           <div>
-            <span className="text-xs uppercase tracking-[0.2em] font-mono font-bold text-[#8C8880]">OPERATOR CONSOLE</span>
-            <h1 className="text-3xl font-bold tracking-tight text-[#181818] mt-1">
-              Welcome back, <span className="text-[#181818]">{user?.name || 'Operator'}</span>
+            <span className="text-xs uppercase tracking-[0.2em] font-mono font-bold text-[var(--color-text-secondary)]">OPERATOR CONSOLE</span>
+            <h1 className="text-3xl font-bold tracking-tight text-[var(--color-text-primary)] mt-1">
+              Welcome back, <span className="text-[var(--color-text-primary)]">{user?.name || 'Operator'}</span>
             </h1>
-            <p className="text-[#8C8880] text-sm mt-1 font-medium">Monitor active multi-agent chains and live orchestration feeds.</p>
+            <p className="text-[var(--color-text-secondary)] text-sm mt-1 font-medium">Monitor active multi-agent chains and live orchestration feeds.</p>
           </div>
           
           <Link
             href="/workflows/builder"
-            className="h-11 px-6 rounded-full text-sm font-semibold bg-[#181818] hover:bg-black text-[#FAF9F5] flex items-center gap-2 transition-all shadow-md cursor-pointer"
+            className="h-11 px-6 rounded-full text-sm font-semibold bg-[var(--color-text-primary)] hover:opacity-90 text-[var(--color-canvas)] flex items-center gap-2 transition-all shadow-md cursor-pointer"
           >
             <BrainCircuit size={16} />
             <span>Generate Visual Workflow</span>
@@ -117,12 +117,12 @@ export default function Dashboard() {
             <div className="saas-glass-card p-6 sm:p-8">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[#F0EFEB] border border-[#D9D7D0] flex items-center justify-center text-[#181818]">
+                  <div className="w-8 h-8 rounded-full bg-[var(--color-surface)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-text-primary)]">
                     <ListTodo size={16} />
                   </div>
-                  <h2 className="text-xl font-bold text-[#181818] tracking-tight">Active Workflows</h2>
+                  <h2 className="text-xl font-bold text-[var(--color-text-primary)] tracking-tight">Active Workflows</h2>
                 </div>
-                <Link href="/workflows/builder" className="text-xs font-semibold text-[#181818] hover:text-[#8C8880] flex items-center gap-1">
+                <Link href="/workflows/builder" className="text-xs font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-text-secondary)] flex items-center gap-1">
                   <span>Build New</span>
                   <ArrowUpRight size={14} />
                 </Link>
@@ -131,7 +131,7 @@ export default function Dashboard() {
               {/* Search and Filters Controls Bar */}
               <div className="flex flex-col sm:flex-row gap-3 mb-6">
                 <div className="relative flex-1">
-                  <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#8C8880] pointer-events-none">
+                  <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[var(--color-text-secondary)] pointer-events-none">
                     <Search size={15} />
                   </span>
                   <input
@@ -139,18 +139,18 @@ export default function Dashboard() {
                     placeholder="Search workflows by title or description..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 bg-[#F0EFEB] border border-[#D9D7D0] rounded-full text-xs font-medium focus:outline-none focus:border-[#181818] transition-colors placeholder:text-[#8C8880] text-[#181818]"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--color-surface)] border border-[var(--color-border-subtle)] rounded-full text-xs font-medium focus:outline-none focus:border-[var(--color-text-primary)] transition-colors placeholder:text-[var(--color-text-secondary)] text-[var(--color-text-primary)]"
                   />
                 </div>
-                <div className="flex items-center gap-1 shrink-0 bg-[#F0EFEB] border border-[#D9D7D0] p-1 rounded-full">
+                <div className="flex items-center gap-1 shrink-0 bg-[var(--color-surface)] border border-[var(--color-border-subtle)] p-1 rounded-full">
                   {['ALL', 'ACTIVE', 'PAUSED'].map((status) => (
                     <button
                       key={status}
                       onClick={() => setStatusFilter(status)}
                       className={`px-4 py-1.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
                         statusFilter === status
-                          ? 'bg-[#181818] text-white shadow-xs'
-                          : 'text-[#8C8880] hover:text-[#181818]'
+                          ? 'bg-[var(--color-text-primary)] text-[var(--color-canvas)] shadow-xs'
+                          : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
                       }`}
                     >
                       {status}
@@ -162,40 +162,40 @@ export default function Dashboard() {
               {/* Workflows List */}
               <div className="space-y-4">
                 {filteredWorkflows.length === 0 ? (
-                  <div className="text-center py-12 border border-dashed border-[#D9D7D0] rounded-2xl">
-                    <p className="text-[#8C8880] text-xs font-medium">No workflows found matching your filter.</p>
+                  <div className="text-center py-12 border border-dashed border-[var(--color-border-subtle)] rounded-2xl">
+                    <p className="text-[var(--color-text-secondary)] text-xs font-medium">No workflows found matching your filter.</p>
                   </div>
                 ) : (
                   filteredWorkflows.map((wf) => (
                     <div
                       key={wf.id}
-                      className="p-5 rounded-2xl border border-[#D9D7D0] bg-white hover:border-[#181818]/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 group shadow-xs"
+                      className="p-5 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--card-bg)] hover:border-[var(--color-text-primary)]/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 group shadow-xs"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <h3 className="font-bold text-[#181818] text-base group-hover:text-[#8C8880] transition-colors">{wf.name}</h3>
+                          <h3 className="font-bold text-[var(--color-text-primary)] text-base group-hover:text-[var(--color-text-secondary)] transition-colors">{wf.name}</h3>
                           <span className={`w-2 h-2 rounded-full ${
                             wf.status === 'active' ? 'bg-emerald-500' : 'bg-amber-500'
                           }`}></span>
-                          <span className="text-[10px] font-mono uppercase font-bold text-[#8C8880]">
+                          <span className="text-[10px] font-mono uppercase font-bold text-[var(--color-text-secondary)]">
                             {wf.status}
                           </span>
                         </div>
-                        <p className="text-xs text-[#8C8880] max-w-md leading-relaxed">{wf.description}</p>
+                        <p className="text-xs text-[var(--color-text-secondary)] max-w-md leading-relaxed">{wf.description}</p>
                       </div>
 
                       <div className="flex items-center gap-6 sm:text-right shrink-0">
                         <div>
-                          <span className="text-[10px] text-[#8C8880] block uppercase font-mono font-bold">Success Rate</span>
-                          <span className="text-sm font-bold font-mono text-emerald-600">{wf.successRate}</span>
+                          <span className="text-[10px] text-[var(--color-text-secondary)] block uppercase font-mono font-bold">Success Rate</span>
+                          <span className="text-sm font-bold font-mono text-emerald-500">{wf.successRate}</span>
                         </div>
                         <div>
-                          <span className="text-[10px] text-[#8C8880] block uppercase font-mono font-bold">Last Run</span>
-                          <span className="text-xs text-[#181818] font-medium font-mono">{wf.lastRun}</span>
+                          <span className="text-[10px] text-[var(--color-text-secondary)] block uppercase font-mono font-bold">Last Run</span>
+                          <span className="text-xs text-[var(--color-text-primary)] font-medium font-mono">{wf.lastRun}</span>
                         </div>
                         <Link
                           href={`/workflows/${wf.id}`}
-                          className="p-2.5 rounded-full border border-[#D9D7D0] bg-[#F0EFEB] text-[#181818] hover:bg-[#181818] hover:text-white transition-colors"
+                          className="p-2.5 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-text-primary)] hover:text-[var(--color-canvas)] transition-colors"
                         >
                           <ExternalLink size={14} />
                         </Link>
@@ -211,22 +211,22 @@ export default function Dashboard() {
           <div className="space-y-6">
             <div className="saas-glass-card p-6 sm:p-8 flex flex-col">
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-8 h-8 rounded-full bg-[#181818] text-white flex items-center justify-center">
+                <div className="w-8 h-8 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] flex items-center justify-center">
                   <Bot size={16} />
                 </div>
-                <h2 className="text-xl font-bold text-[#181818] tracking-tight">AI Reasoning Feed</h2>
+                <h2 className="text-xl font-bold text-[var(--color-text-primary)] tracking-tight">AI Reasoning Feed</h2>
               </div>
 
               <div className="space-y-4">
                 {aiReasoningLogs.map((log, idx) => (
-                  <div key={idx} className="p-4 rounded-2xl border border-[#D9D7D0] bg-white space-y-2">
+                  <div key={idx} className="p-4 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--card-bg)] space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-[#181818] text-white">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-[var(--color-text-primary)] text-[var(--color-canvas)]">
                         {log.agent}
                       </span>
-                      <span className="text-[10px] text-[#8C8880] font-mono">{log.time}</span>
+                      <span className="text-[10px] text-[var(--color-text-secondary)] font-mono">{log.time}</span>
                     </div>
-                    <p className="text-xs text-[#181818] leading-relaxed font-mono font-medium">
+                    <p className="text-xs text-[var(--color-text-primary)] leading-relaxed font-mono font-medium">
                       {log.message}
                     </p>
                   </div>

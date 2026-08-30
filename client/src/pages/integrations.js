@@ -125,14 +125,14 @@ export default function IntegrationsDashboard() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
           <div>
-            <span className="text-xs uppercase tracking-[0.2em] font-mono font-bold text-[#8C8880]">ENTERPRISE CONNECTOR VAULT</span>
-            <h1 className="text-3xl font-bold tracking-tight text-[#181818] mt-1">Third-Party Integrations</h1>
-            <p className="text-[#8C8880] text-sm mt-1 font-medium">Link your production credentials encrypted at rest with hardware HSM support.</p>
+            <span className="text-xs uppercase tracking-[0.2em] font-mono font-bold text-[var(--color-text-secondary)]">ENTERPRISE CONNECTOR VAULT</span>
+            <h1 className="text-3xl font-bold tracking-tight text-[var(--color-text-primary)] mt-1">Third-Party Integrations</h1>
+            <p className="text-[var(--color-text-secondary)] text-sm mt-1 font-medium">Link your production credentials encrypted at rest with hardware HSM support.</p>
           </div>
 
           <button
             onClick={fetchConnections}
-            className="h-11 px-6 rounded-full border border-[#D9D7D0] bg-[#F0EFEB] hover:bg-[#E9E8E4] text-[#181818] text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer"
+            className="h-11 px-6 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] hover:bg-[var(--color-card-soft)] text-[var(--color-text-primary)] text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer"
           >
             <RefreshCw size={15} />
             <span>Check Auth Status</span>
@@ -150,41 +150,41 @@ export default function IntegrationsDashboard() {
               <div key={p.id} className="saas-glass-card p-6 sm:p-8 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="w-12 h-12 rounded-2xl bg-[#F0EFEB] border border-[#D9D7D0] flex items-center justify-center text-[#181818]">
+                    <div className="w-12 h-12 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-text-primary)]">
                       <IconComp size={22} />
                     </div>
                     {isConnected ? (
-                      <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+                      <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                         <span>CONNECTED</span>
                       </span>
                     ) : (
-                      <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-[#F0EFEB] text-[#8C8880] border border-[#D9D7D0]">
+                      <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-[var(--color-surface)] text-[var(--color-text-secondary)] border border-[var(--color-border-subtle)]">
                         DISCONNECTED
                       </span>
                     )}
                   </div>
 
-                  <h3 className="text-xl font-bold text-[#181818] tracking-tight">{p.name}</h3>
-                  <p className="text-sm text-[#8C8880] mt-2 leading-relaxed font-normal">{p.description}</p>
+                  <h3 className="text-xl font-bold text-[var(--color-text-primary)] tracking-tight">{p.name}</h3>
+                  <p className="text-sm text-[var(--color-text-secondary)] mt-2 leading-relaxed font-normal">{p.description}</p>
                 </div>
 
-                <div className="mt-8 pt-6 border-t border-[#D9D7D0] flex items-center justify-between">
-                  <div className="text-xs text-[#8C8880] font-mono">
+                <div className="mt-8 pt-6 border-t border-[var(--color-border-subtle)] flex items-center justify-between">
+                  <div className="text-xs text-[var(--color-text-secondary)] font-mono">
                     {isConnected ? `Linked Account: ${connDetails?.accountName || 'Active Token'}` : 'OAuth 2.0 PKCE Protected'}
                   </div>
 
                   {isConnected ? (
                     <button
                       onClick={() => handleDisconnect(p.id)}
-                      className="h-10 px-5 rounded-full border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold transition-all cursor-pointer"
+                      className="h-10 px-5 rounded-full border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300 text-xs font-semibold transition-all cursor-pointer"
                     >
                       Disconnect
                     </button>
                   ) : (
                     <button
                       onClick={() => handleConnect(p.id)}
-                      className="h-10 px-5 rounded-full bg-[#181818] text-white hover:bg-black text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-xs"
+                      className="h-10 px-5 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] hover:opacity-90 text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-xs"
                     >
                       <span>Authorize OAuth</span>
                       <ArrowRight size={14} />

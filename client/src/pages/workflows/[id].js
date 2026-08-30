@@ -216,13 +216,13 @@ export default function WorkflowBuilder() {
         </Head>
 
         {/* Builder Layout Container */}
-        <div className="flex-1 flex flex-col -m-4 sm:-m-8 h-[calc(100vh-65px)] overflow-hidden bg-[#FAF9F5]">
+        <div className="flex-1 flex flex-col -m-4 sm:-m-8 h-[calc(100vh-65px)] overflow-hidden bg-[var(--bg-canvas)]">
           {/* Top Toolbar */}
-          <div className="h-16 border-b border-[#D9D7D0] bg-[#FAF9F5]/90 backdrop-blur-md px-6 flex items-center justify-between shrink-0 z-10">
+          <div className="h-16 border-b border-[var(--color-border-subtle)] bg-[var(--bg-canvas)]/90 backdrop-blur-md px-6 flex items-center justify-between shrink-0 z-10">
             <div className="flex items-center gap-4 min-w-0">
               <Link
                 href="/dashboard"
-                className="p-2 rounded-full border border-[#D9D7D0] bg-[#F0EFEB] text-[#181818] hover:bg-[#E9E8E4] transition-colors"
+                className="p-2 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-card-soft)] transition-colors"
               >
                 <ChevronLeft size={16} />
               </Link>
@@ -233,14 +233,14 @@ export default function WorkflowBuilder() {
                   value={currentWorkflow?.name || ''}
                   onChange={(e) => updateLocalWorkflow({ name: e.target.value })}
                   placeholder="Untitled Workflow"
-                  className="bg-transparent border-b border-transparent hover:border-[#D9D7D0] focus:border-[#181818] font-bold text-base text-[#181818] focus:outline-none px-1 py-0.5 truncate w-48 sm:w-64 transition-colors"
+                  className="bg-transparent border-b border-transparent hover:border-[var(--color-border-subtle)] focus:border-[var(--color-text-primary)] font-bold text-base text-[var(--color-text-primary)] focus:outline-none px-1 py-0.5 truncate w-48 sm:w-64 transition-colors"
                 />
                 <div className="flex items-center gap-2 mt-0.5 px-1 select-none">
-                  <span className="text-[9px] text-[#8C8880] font-mono font-bold uppercase">
+                  <span className="text-[9px] text-[var(--color-text-secondary)] font-mono font-bold uppercase">
                     v{currentWorkflow?.version || 1}
                   </span>
-                  <span className="w-1 h-1 rounded-full bg-[#D9D7D0]"></span>
-                  <span className="text-[9px] font-mono uppercase font-bold text-[#8C8880]">
+                  <span className="w-1 h-1 rounded-full bg-[var(--color-border-subtle)]"></span>
+                  <span className="text-[9px] font-mono uppercase font-bold text-[var(--color-text-secondary)]">
                     {currentWorkflow?.status || 'draft'}
                   </span>
                 </div>
@@ -250,7 +250,7 @@ export default function WorkflowBuilder() {
             {/* Toolbar Actions */}
             <div className="flex items-center gap-2">
               {saveSuccess && (
-                <span className="hidden md:flex items-center gap-1 text-[11px] text-emerald-700 font-mono font-bold bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full select-none">
+                <span className="hidden md:flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-300 font-mono font-bold bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-3 py-1 rounded-full select-none">
                   <CheckCircle size={12} /> Saved
                 </span>
               )}
@@ -258,7 +258,7 @@ export default function WorkflowBuilder() {
               <button
                 onClick={handleSave}
                 disabled={isExecuting}
-                className="h-10 px-4 rounded-full text-xs font-semibold border border-[#D9D7D0] bg-[#F0EFEB] text-[#181818] hover:bg-[#E9E8E4] disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
+                className="h-10 px-4 rounded-full text-xs font-semibold border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-card-soft)] disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
               >
                 <Save size={14} />
                 <span className="hidden lg:inline">Save</span>
@@ -267,7 +267,7 @@ export default function WorkflowBuilder() {
               <button
                 onClick={handleDuplicate}
                 disabled={isExecuting}
-                className="h-10 px-4 rounded-full text-xs font-semibold border border-[#D9D7D0] bg-[#F0EFEB] text-[#181818] hover:bg-[#E9E8E4] disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
+                className="h-10 px-4 rounded-full text-xs font-semibold border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-card-soft)] disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
               >
                 <Copy size={14} />
                 <span className="hidden lg:inline">Clone</span>
@@ -276,7 +276,7 @@ export default function WorkflowBuilder() {
               <button
                 onClick={handleDelete}
                 disabled={isExecuting}
-                className="h-10 px-4 rounded-full text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
+                className="h-10 px-4 rounded-full text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300 disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
               >
                 <Trash2 size={14} />
                 <span className="hidden lg:inline">Delete</span>
@@ -285,7 +285,7 @@ export default function WorkflowBuilder() {
               <button
                 onClick={handleExecute}
                 disabled={isExecuting}
-                className="h-10 px-5 rounded-full text-xs font-semibold bg-[#181818] hover:bg-black disabled:opacity-60 text-white flex items-center gap-2 transition-all shadow-xs cursor-pointer"
+                className="h-10 px-5 rounded-full text-xs font-semibold bg-[var(--color-text-primary)] hover:opacity-90 disabled:opacity-60 text-[var(--color-canvas)] flex items-center gap-2 transition-all shadow-xs cursor-pointer"
               >
                 {isExecuting ? (
                   <>
@@ -294,7 +294,7 @@ export default function WorkflowBuilder() {
                   </>
                 ) : (
                   <>
-                    <Play size={14} className="fill-white" />
+                    <Play size={14} className="fill-current" />
                     <span>Execute</span>
                   </>
                 )}
@@ -313,31 +313,31 @@ export default function WorkflowBuilder() {
 
           {/* Execution Logs Console */}
           {logsPanelOpen && (
-            <div className="h-48 border-t border-[#D9D7D0] bg-white flex flex-col shrink-0 z-20 shadow-lg">
-              <div className="px-4 py-2 border-b border-[#D9D7D0] bg-[#F0EFEB] flex items-center justify-between select-none">
+            <div className="h-48 border-t border-[var(--color-border-subtle)] bg-[var(--bg-canvas)] flex flex-col shrink-0 z-20 shadow-lg">
+              <div className="px-4 py-2 border-b border-[var(--color-border-subtle)] bg-[var(--color-surface)] flex items-center justify-between select-none">
                 <div className="flex items-center gap-2">
-                  <Terminal size={14} className="text-[#181818]" />
-                  <span className="text-[10px] font-mono font-bold text-[#181818] uppercase tracking-widest">Execution Logs Console</span>
+                  <Terminal size={14} className="text-[var(--color-text-primary)]" />
+                  <span className="text-[10px] font-mono font-bold text-[var(--color-text-primary)] uppercase tracking-widest">Execution Logs Console</span>
                 </div>
                 <button
                   onClick={() => setLogsPanelOpen(false)}
-                  className="text-[#8C8880] hover:text-[#181818] text-xs font-bold cursor-pointer"
+                  className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] text-xs font-bold cursor-pointer"
                 >
                   Close Console
                 </button>
               </div>
               
-              <div className="flex-1 overflow-y-auto p-4 space-y-1.5 font-mono text-[10px] bg-white text-[#181818]">
+              <div className="flex-1 overflow-y-auto p-4 space-y-1.5 font-mono text-[10px] bg-[var(--bg-canvas)] text-[var(--color-text-primary)]">
                 {executionLogs.length === 0 ? (
-                  <p className="text-[#8C8880] italic">No execution events registered yet...</p>
+                  <p className="text-[var(--color-text-secondary)] italic">No execution events registered yet...</p>
                 ) : (
                   executionLogs.map((log, idx) => (
                     <p key={log._id || idx} className="leading-relaxed">
-                      <span className="text-[#8C8880]">[{new Date(log.createdAt).toLocaleTimeString()}]</span>{' '}
-                      <span className="font-bold text-[#181818]">
+                      <span className="text-[var(--color-text-secondary)]">[{new Date(log.createdAt).toLocaleTimeString()}]</span>{' '}
+                      <span className="font-bold text-[var(--color-text-primary)]">
                         [{log.agent?.toUpperCase()}]
                       </span>{' '}
-                      <span className="text-[#181818]">{log.message}</span>
+                      <span className="text-[var(--color-text-primary)]">{log.message}</span>
                     </p>
                   ))
                 )}

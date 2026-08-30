@@ -38,15 +38,15 @@ export default function MetricGrid() {
             className="saas-glass-card p-6 relative overflow-hidden group cursor-pointer"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[#8C8880] text-[11px] font-mono font-bold tracking-widest uppercase">{metric.name}</span>
-              <div className="w-9 h-9 rounded-full bg-[#F0EFEB] border border-[#D9D7D0] flex items-center justify-center text-[#181818] group-hover:bg-[#181818] group-hover:text-white transition-all">
+              <span className="text-[var(--color-text-secondary)] text-[11px] font-mono font-bold tracking-widest uppercase">{metric.name}</span>
+              <div className="w-9 h-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-text-primary)] group-hover:bg-[var(--color-text-primary)] group-hover:text-[var(--color-canvas)] transition-all">
                 <Icon size={16} />
               </div>
             </div>
             
             <div className="mt-4">
-              <span className="text-3xl font-bold font-mono tracking-tight text-[#181818]">{metric.value}</span>
-              <p className="text-xs text-[#8C8880] mt-1 font-medium">{metric.change}</p>
+              <span className="text-3xl font-bold font-mono tracking-tight text-[var(--color-text-primary)]">{metric.value}</span>
+              <p className="text-xs text-[var(--color-text-secondary)] mt-1 font-medium">{metric.change}</p>
             </div>
           </div>
         );

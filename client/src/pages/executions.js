@@ -101,14 +101,14 @@ export default function ExecutionsHistory() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
           <div>
-            <span className="text-xs uppercase tracking-[0.2em] font-mono font-bold text-[#8C8880]">REAL-TIME AUDIT TRAIL</span>
-            <h1 className="text-3xl font-bold tracking-tight text-[#181818] mt-1">Execution Logs</h1>
-            <p className="text-[#8C8880] text-sm mt-1 font-medium">Full timeline audit of multi-agent runs, retries, and agent events.</p>
+            <span className="text-xs uppercase tracking-[0.2em] font-mono font-bold text-[var(--color-text-secondary)]">REAL-TIME AUDIT TRAIL</span>
+            <h1 className="text-3xl font-bold tracking-tight text-[var(--color-text-primary)] mt-1">Execution Logs</h1>
+            <p className="text-[var(--color-text-secondary)] text-sm mt-1 font-medium">Full timeline audit of multi-agent runs, retries, and agent events.</p>
           </div>
 
           <button
             onClick={fetchExecutions}
-            className="h-11 px-6 rounded-full border border-[#D9D7D0] bg-[#F0EFEB] hover:bg-[#E9E8E4] text-[#181818] text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer"
+            className="h-11 px-6 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] hover:bg-[var(--color-card-soft)] text-[var(--color-text-primary)] text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer"
           >
             <RefreshCw size={15} />
             <span>Refresh Logs</span>
@@ -119,7 +119,7 @@ export default function ExecutionsHistory() {
           {/* Controls Bar */}
           <div className="flex flex-col sm:flex-row gap-4 mb-6">
             <div className="relative flex-1">
-              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#8C8880] pointer-events-none">
+              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[var(--color-text-secondary)] pointer-events-none">
                 <Search size={15} />
               </span>
               <input
@@ -127,19 +127,19 @@ export default function ExecutionsHistory() {
                 placeholder="Search executions by workflow title..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-[#F0EFEB] border border-[#D9D7D0] rounded-full text-xs font-medium focus:outline-none focus:border-[#181818] text-[#181818]"
+                className="w-full pl-10 pr-4 py-2.5 bg-[var(--color-surface)] border border-[var(--color-border-subtle)] rounded-full text-xs font-medium focus:outline-none focus:border-[var(--color-text-primary)] text-[var(--color-text-primary)]"
               />
             </div>
             
-            <div className="flex items-center gap-1 shrink-0 bg-[#F0EFEB] border border-[#D9D7D0] p-1 rounded-full overflow-x-auto">
+            <div className="flex items-center gap-1 shrink-0 bg-[var(--color-surface)] border border-[var(--color-border-subtle)] p-1 rounded-full overflow-x-auto">
               {['ALL', 'COMPLETED', 'RUNNING', 'RETRYING', 'FAILED'].map((status) => (
                 <button
                   key={status}
                   onClick={() => setStatusFilter(status)}
                   className={`px-4 py-1.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
                     statusFilter === status
-                      ? 'bg-[#181818] text-white shadow-xs'
-                      : 'text-[#8C8880] hover:text-[#181818]'
+                      ? 'bg-[var(--color-text-primary)] text-[var(--color-canvas)] shadow-xs'
+                      : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
                   }`}
                 >
                   {status}
@@ -150,19 +150,19 @@ export default function ExecutionsHistory() {
 
           {loading ? (
             <div className="py-20 text-center space-y-3">
-              <div className="w-8 h-8 border-2 border-[#181818] border-t-transparent rounded-full animate-spin mx-auto"></div>
-              <p className="text-xs text-[#8C8880] font-mono">Loading execution logs...</p>
+              <div className="w-8 h-8 border-2 border-[var(--color-text-primary)] border-t-transparent rounded-full animate-spin mx-auto"></div>
+              <p className="text-xs text-[var(--color-text-secondary)] font-mono">Loading execution logs...</p>
             </div>
           ) : filteredExecutions.length === 0 ? (
-            <div className="py-16 text-center border border-dashed border-[#D9D7D0] rounded-2xl">
-              <Activity size={32} className="mx-auto text-[#8C8880] mb-2" />
-              <p className="text-[#8C8880] text-xs font-medium">No execution history found matching your filters.</p>
+            <div className="py-16 text-center border border-dashed border-[var(--color-border-subtle)] rounded-2xl">
+              <Activity size={32} className="mx-auto text-[var(--color-text-secondary)] mb-2" />
+              <p className="text-[var(--color-text-secondary)] text-xs font-medium">No execution history found matching your filters.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#D9D7D0] text-[10px] font-mono uppercase tracking-widest text-[#8C8880]">
+                  <tr className="border-b border-[var(--color-border-subtle)] text-[10px] font-mono uppercase tracking-widest text-[var(--color-text-secondary)]">
                     <th className="pb-3 px-4">Status</th>
                     <th className="pb-3 px-4">Workflow</th>
                     <th className="pb-3 px-4">Duration</th>
@@ -171,22 +171,22 @@ export default function ExecutionsHistory() {
                     <th className="pb-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#D9D7D0]/60 text-xs">
+                <tbody className="divide-y divide-[var(--color-border-subtle)]/60 text-xs">
                   {filteredExecutions.map((item) => {
                     const wfName = item.workflowId?.name || item.workflowSnapshot?.name || 'Untitled Workflow';
                     return (
-                      <tr key={item._id || item.id} className="hover:bg-[#F0EFEB]/50 transition-colors">
+                      <tr key={item._id || item.id} className="hover:bg-[var(--color-surface)]/50 transition-colors">
                         <td className="py-4 px-4">{getStatusBadge(item.status)}</td>
-                        <td className="py-4 px-4 font-bold text-[#181818]">{wfName}</td>
-                        <td className="py-4 px-4 font-mono text-[#8C8880]">{formatDuration(item.duration)}</td>
-                        <td className="py-4 px-4 font-mono text-[#8C8880]">{item.retryCount || 0}</td>
-                        <td className="py-4 px-4 font-mono text-[#8C8880]">
+                        <td className="py-4 px-4 font-bold text-[var(--color-text-primary)]">{wfName}</td>
+                        <td className="py-4 px-4 font-mono text-[var(--color-text-secondary)]">{formatDuration(item.duration)}</td>
+                        <td className="py-4 px-4 font-mono text-[var(--color-text-secondary)]">{item.retryCount || 0}</td>
+                        <td className="py-4 px-4 font-mono text-[var(--color-text-secondary)]">
                           {new Date(item.createdAt || Date.now()).toLocaleString()}
                         </td>
                         <td className="py-4 px-4 text-right">
                           <Link
                             href={`/workflows/${item.workflowId?._id || item.workflowId || 'wf_1'}`}
-                            className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-[#D9D7D0] bg-[#F0EFEB] text-[11px] font-semibold text-[#181818] hover:bg-[#181818] hover:text-white transition-all"
+                            className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[11px] font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-text-primary)] hover:text-[var(--color-canvas)] transition-all"
                           >
                             <span>Inspect Canvas</span>
                             <ExternalLink size={12} />

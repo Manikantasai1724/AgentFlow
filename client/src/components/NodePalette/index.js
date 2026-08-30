@@ -56,14 +56,14 @@ export default function NodePalette() {
   }, {});
 
   return (
-    <div className="w-64 border-r border-[#D9D7D0] bg-[#F0EFEB] p-4 flex flex-col gap-4 overflow-y-auto shrink-0 select-none">
+    <div className="w-64 border-r border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 flex flex-col gap-4 overflow-y-auto shrink-0 select-none">
       <div>
-        <h3 className="text-sm font-bold text-[#181818] tracking-tight">Node Palette</h3>
-        <p className="text-[11px] text-[#8C8880] mt-0.5 font-medium leading-relaxed">Drag nodes onto the canvas to construct your workflow graph.</p>
+        <h3 className="text-sm font-bold text-[var(--color-text-primary)] tracking-tight">Node Palette</h3>
+        <p className="text-[11px] text-[var(--color-text-secondary)] mt-0.5 font-medium leading-relaxed">Drag nodes onto the canvas to construct your workflow graph.</p>
       </div>
 
       <div className="relative">
-        <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-[#8C8880] pointer-events-none">
+        <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-[var(--color-text-secondary)] pointer-events-none">
           <Search size={13} />
         </span>
         <input
@@ -71,17 +71,17 @@ export default function NodePalette() {
           placeholder="Filter nodes..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-8 pr-3 py-2 bg-white border border-[#D9D7D0] rounded-full text-xs font-medium focus:outline-none focus:border-[#181818] text-[#181818]"
+          className="w-full pl-8 pr-3 py-2 bg-[var(--card-bg)] border border-[var(--color-border-subtle)] rounded-full text-xs font-medium focus:outline-none focus:border-[var(--color-text-primary)] text-[var(--color-text-primary)]"
         />
       </div>
 
       <div className="space-y-5 flex-1 mt-1">
         {Object.entries(filteredCatalog).length === 0 ? (
-          <p className="text-[11px] text-[#8C8880] italic text-center py-4">No matching nodes...</p>
+          <p className="text-[11px] text-[var(--color-text-secondary)] italic text-center py-4">No matching nodes...</p>
         ) : (
           Object.entries(filteredCatalog).map(([category, items]) => (
             <div key={category} className="space-y-2">
-              <span className="text-[10px] font-mono font-bold text-[#8C8880] uppercase tracking-widest block">{category}</span>
+              <span className="text-[10px] font-mono font-bold text-[var(--color-text-secondary)] uppercase tracking-widest block">{category}</span>
               <div className="grid grid-cols-1 gap-2">
                 {items.map((item) => {
                   const Icon = item.icon;
@@ -90,9 +90,9 @@ export default function NodePalette() {
                       key={item.type}
                       draggable
                       onDragStart={(e) => onDragStart(e, item.type, item.label)}
-                      className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl border border-[#D9D7D0] bg-white font-semibold text-xs text-[#181818] cursor-grab hover:border-[#181818] active:cursor-grabbing shadow-xs transition-all"
+                      className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--card-bg)] font-semibold text-xs text-[var(--color-text-primary)] cursor-grab hover:border-[var(--color-text-primary)] active:cursor-grabbing shadow-xs transition-all"
                     >
-                      <div className="w-6 h-6 rounded-full bg-[#F0EFEB] flex items-center justify-center text-[#181818] shrink-0">
+                      <div className="w-6 h-6 rounded-full bg-[var(--color-surface)] flex items-center justify-center text-[var(--color-text-primary)] shrink-0">
                         <Icon size={12} />
                       </div>
                       <span className="truncate">{item.label}</span>
