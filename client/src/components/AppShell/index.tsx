@@ -68,22 +68,13 @@ export default function AppShell({ children }: AppShellProps) {
           setNotifications(response.data.notifications);
         }
       } catch (err) {
-        setNotifications([
-          {
-            id: '1',
-            title: 'AgentFlow Substrate Active',
-            message: 'Initialize your first automation workflow by launching the Workflow Builder.',
-            type: 'info',
-            read: false,
-            createdAt: new Date().toISOString()
-          }
-        ]);
+        setNotifications([]);
       }
     }
     if (user) {
       fetchNotifications();
     }
-  }, [user]);
+  }, [user, notificationsOpen]);
 
   const handleLogout = async () => {
     try {
@@ -301,9 +292,9 @@ export default function AppShell({ children }: AppShellProps) {
                       </div>
                     ) : (
                       notifications.map((notif) => (
-                        <div key={notif.id} className="p-4 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--card-bg)] flex items-start gap-3 shadow-xs">
+                        <div key={notif._id} className="p-4 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--card-bg)] flex items-start gap-3 shadow-xs">
                           <div className="mt-0.5 shrink-0">
-                            {notif.type === 'error' ? (
+                            {notif.type === 'failure' || notif.type === 'warning' ? (
                               <AlertTriangle className="text-rose-500" size={16} />
                             ) : (
                               <CheckCircle2 className="text-emerald-500" size={16} />

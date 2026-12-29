@@ -13,6 +13,7 @@ const REDIS_URL = config.redisUrl || 'redis://127.0.0.1:6379';
 const initQueue = () => {
   console.log('[QUEUE] Initializing background execution queue...');
   
+  if (!config.redisUrl) return;
   try {
     const connection = new IORedis(REDIS_URL, {
       maxRetriesPerRequest: null,
@@ -28,21 +29,17 @@ const initQueue = () => {
       }
     });
 
+    connection.on('close', () => { isRedisAvailable = false; });
     connection.on('error', (err) => {
-      if (isRedisAvailable || isRedisAvailable === false) {
-        if (err.code === 'ECONNREFUSED') {
-          console.warn('[QUEUE] Redis server not detected on 127.0.0.1:6379. Gracefully operating in local in-memory fallback mode.');
-        } else {
-          console.warn(`[QUEUE] Redis connection note: ${err.message}`);
-        }
-        isRedisAvailable = false;
-      }
+      console.warn('[QUEUE] Redis unavailable, using direct execution:', err.code || err.name);
+      isRedisAvailable = false;
     });
 
-    connection.on('connect', () => {
+    connection.on('ready', () => {
       console.log('[QUEUE] Connected to Redis. BullMQ background queues are active.');
       isRedisAvailable = true;
 
+      if (executionQueue && executionWorker) return;
       // Configure BullMQ Queue & Worker only when Redis connection succeeds
       try {
         executionQueue = new Queue('workflow-executions', { connection });
@@ -54,7 +51,10 @@ const initQueue = () => {
           connection,
           concurrency: 5
         });
+        executionQueue.on('error', err => console.warn('[QUEUE]', err.name));
+        executionWorker.on('error', err => console.warn('[WORKER]', err.name));
       } catch (err) {
+        isRedisAvailable = false;
         console.warn(`[QUEUE] BullMQ setup note: ${err.message}`);
       }
     });
@@ -70,7 +70,7 @@ const enqueueExecution = async (executionId) => {
   if (isRedisAvailable && executionQueue) {
     try {
       console.log(`[QUEUE] Pushing execution run ${executionId} to BullMQ queue...`);
-      await executionQueue.add(`run_${executionId}`, { executionId });
+      await executionQueue.add(`run_${executionId}`, { executionId: String(executionId) });
       return;
     } catch (err) {
       console.warn(`[QUEUE] BullMQ push failed: ${err.message}. Triggering in-memory fallback...`);
@@ -86,5 +86,6 @@ const enqueueExecution = async (executionId) => {
 
 module.exports = {
   initQueue,
-  enqueueExecution
+  enqueueExecution,
+  getQueueMode: () => isRedisAvailable && executionQueue ? 'redis' : 'direct',
 };

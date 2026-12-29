@@ -106,7 +106,7 @@ export default function HeroSection() {
 
               <div className="space-y-3 text-xs sm:text-sm">
                 <div className="text-white/90 font-medium leading-relaxed">
-                  <span className="text-amber-300 font-bold">&gt; PROMPT:</span> "Read new customer support emails from Gmail. Use AI to classify sentiment. If negative, post alert to Slack #urgent, else append details to Google Sheet."
+                  <span className="text-amber-300 font-bold">&gt; PROMPT:</span> &ldquo;Read new customer support emails from Gmail. Use AI to classify sentiment. If negative, post alert to Slack #urgent, else append details to Google Sheet.&rdquo;
                 </div>
                 <div className="pl-3 sm:pl-4 border-l-2 border-emerald-400/50 space-y-1.5 text-white/75 text-[11px] sm:text-xs">
                   <p className="text-purple-300 flex items-start gap-1.5">
@@ -119,7 +119,7 @@ export default function HeroSection() {
                   </p>
                   <p className="text-emerald-300 flex items-start gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1 shrink-0"></span>
-                    <span>[VALIDATION AGENT] Payload sentiment verified: 'NEGATIVE'. Required parameters ok.</span>
+                    <span>[VALIDATION AGENT] Payload sentiment verified: &apos;NEGATIVE&apos;. Required parameters ok.</span>
                   </p>
                   <p className="text-amber-300 flex items-start gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-1 shrink-0"></span>

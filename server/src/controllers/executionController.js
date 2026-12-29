@@ -14,7 +14,10 @@ exports.executeWorkflow = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Workflow not found or unauthorized' });
     }
 
-    const { input } = req.body;
+    if (!workflow.nodes.length) {
+      return res.status(400).json({ success: false, message: 'Add a trigger before running this workflow.' });
+    }
+    const { input } = req.body || {};
 
     // Create Execution document preserving workflow nodes snapshot
     const execution = await Execution.create({
@@ -46,17 +49,11 @@ exports.executeWorkflow = async (req, res, next) => {
 // @access  Private
 exports.getExecutions = async (req, res, next) => {
   try {
-    // Populate workflow details to filter by owner
-    const executions = await Execution.find()
-      .populate({
-        path: 'workflow',
-        select: 'name owner',
-      })
+    const owned = await Workflow.distinct('_id', { owner: req.user._id });
+    const operatorExecutions = await Execution.find({ workflow: { $in: owned } })
+      .select('-snapshot -input -output -error.stack')
+      .populate('workflow', 'name')
       .sort({ createdAt: -1 });
-
-    const operatorExecutions = executions.filter(
-      (e) => e.workflow && e.workflow.owner.toString() === req.user._id.toString()
-    );
 
     return res.status(200).json({
       success: true,
@@ -101,6 +98,8 @@ exports.getExecutionTimeline = async (req, res, next) => {
 
     return res.status(200).json({
       success: true,
+      status: execution.status,
+      workflowId: execution.workflow._id,
       count: logs.length,
       logs,
     });

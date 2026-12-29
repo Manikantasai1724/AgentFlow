@@ -119,6 +119,7 @@ export default function WorkflowCanvas() {
 
     return {
       ...node,
+      type: 'default',
       style: {
         ...node.style,
         background: isDark ? '#14171D' : '#ffffff',

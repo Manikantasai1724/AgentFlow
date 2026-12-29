@@ -46,7 +46,7 @@ const NODE_CATALOG: Record<string, NodeCatalogItem[]> = {
   ],
 };
 
-let clickNodeIdCounter = 0;
+const nextNodeId = () => 'node_' + crypto.randomUUID();
 
 interface NodePaletteProps {
   onClose?: () => void;
@@ -71,7 +71,7 @@ export default function NodePalette({ onClose }: NodePaletteProps) {
     const yOffset = 120 + existingCount * 80;
 
     const newNode: WorkflowNode = {
-      id: `node_${Date.now()}_${clickNodeIdCounter++}`,
+      id: nextNodeId(),
       type: 'default',
       position: { x: xOffset, y: yOffset },
       data: {

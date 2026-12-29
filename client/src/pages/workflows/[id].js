@@ -9,6 +9,7 @@ import NodePalette from '../../components/NodePalette';
 import NodeConfigPanel from '../../components/NodeConfigPanel';
 import WorkflowCanvas from '../../components/WorkflowCanvas';
 import useWorkflowStore from '../../store/workflowStore';
+import useAuthStore from '../../store/authStore';
 import api from '../../utils/api';
 import {
   Save,
@@ -46,97 +47,64 @@ export default function WorkflowBuilder() {
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [saveError, setSaveError] = useState(null);
 
-  const [activeExecutionId, setActiveExecutionId] = useState(null);
+  const user = useAuthStore(state => state.user);
+  const activeExecutionId = typeof router.query.run === 'string' ? router.query.run : null;
+  const [runStatus, setRunStatus] = useState('');
   const [executionLogs, setExecutionLogs] = useState([]);
-  const [logsPanelOpen, setLogsPanelOpen] = useState(false);
+  const [closedRun, setClosedRun] = useState(null);
+  const logsPanelOpen = activeExecutionId && closedRun !== activeExecutionId;
   const [isExecuting, setIsExecuting] = useState(false);
 
   // Mobile drawer states
   const [mobilePaletteOpen, setMobilePaletteOpen] = useState(false);
-  const [mobileConfigOpen, setMobileConfigOpen] = useState(false);
+  const [hiddenNode, setHiddenNode] = useState(null);
+  const mobileConfigOpen = selectedNodeId !== hiddenNode;
 
   useEffect(() => {
-    if (selectedNodeId) {
-      setMobileConfigOpen(true);
-    }
-  }, [selectedNodeId]);
+    if (user && id) fetchWorkflowById(id);
+  }, [id, user, fetchWorkflowById]);
 
   useEffect(() => {
-    if (id) {
-      fetchWorkflowById(id);
-    }
-  }, [id, fetchWorkflowById]);
-
-  useEffect(() => {
-    if (!activeExecutionId) return;
-
-    const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5000';
-    const socket = io(socketUrl, {
-      transports: ['websocket', 'polling']
+    if (!activeExecutionId || !user || !id) return;
+    let stopped = false;
+    let timer;
+    let version = 0;
+    const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5000', {
+      withCredentials: true,
     });
-
-    socket.on('connect', () => {
-      socket.emit('subscribe:execution', activeExecutionId);
-    });
-
-    socket.on('execution_log', (eventLog) => {
-      setExecutionLogs((prev) => [...prev, eventLog]);
-      if (eventLog.nodeId) {
-        if (eventLog.level === 'success') {
-          setNodeState(eventLog.nodeId, 'SUCCESS');
-        } else if (eventLog.level === 'error') {
-          setNodeState(eventLog.nodeId, 'FAILED');
-        } else if (eventLog.level === 'warning') {
-          setNodeState(eventLog.nodeId, 'RETRYING');
-        } else {
-          setNodeState(eventLog.nodeId, 'RUNNING');
+    const refresh = async () => {
+      const request = ++version;
+      clearTimeout(timer);
+      try {
+        const { data } = await api.get('/executions/' + encodeURIComponent(activeExecutionId) + '/timeline');
+        if (stopped || request !== version) return;
+        if (data.workflowId !== id) throw new Error('Wrong workflow');
+        setExecutionLogs(data.logs);
+        setRunStatus(data.status);
+        resetNodeStates();
+        const colors = { success: 'SUCCESS', error: 'FAILED', warning: 'RETRYING' };
+        for (const log of data.logs) {
+          if (log.nodeId) setNodeState(log.nodeId, colors[log.level] || 'RUNNING');
         }
-      }
-    });
-
-    socket.on('execution_status', (data) => {
-      if (data.status === 'COMPLETED' || data.status === 'FAILED' || data.status === 'CANCELLED') {
+        const running = ['PENDING', 'RUNNING', 'RETRYING'].includes(data.status);
+        setIsExecuting(running);
+        if (running || data.status === 'PAUSED') timer = setTimeout(refresh, 4000);
+      } catch (err) {
+        if (stopped || request !== version) return;
+        setSaveError(err.response?.data?.message || 'Could not load execution timeline.');
         setIsExecuting(false);
       }
-    });
-
-    return () => {
-      socket.emit('unsubscribe:execution', activeExecutionId);
-      socket.disconnect();
     };
-  }, [activeExecutionId, setNodeState]);
-
-  useEffect(() => {
-    if (!router.isReady || !router.query.run) return;
-    const runId = router.query.run;
-    
-    setActiveExecutionId(runId);
-    setLogsPanelOpen(true);
-    resetNodeStates();
-    
-    api.get(`/executions/${runId}/timeline`)
-      .then((res) => {
-        if (res.data && res.data.success) {
-          setExecutionLogs(res.data.logs);
-          res.data.logs.forEach((log) => {
-            if (log.nodeId) {
-              if (log.level === 'success') {
-                setNodeState(log.nodeId, 'SUCCESS');
-              } else if (log.level === 'error') {
-                setNodeState(log.nodeId, 'FAILED');
-              } else if (log.level === 'warning') {
-                setNodeState(log.nodeId, 'RETRYING');
-              } else {
-                setNodeState(log.nodeId, 'RUNNING');
-              }
-            }
-          });
-        }
-      })
-      .catch((err) => {
-        console.error('Failed to load timeline records:', err.message);
-      });
-  }, [router.query.run, router.isReady, setNodeState, resetNodeStates]);
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = setTimeout(refresh, 200);
+    };
+    socket.on('connect', () => socket.emit('subscribe:execution', activeExecutionId, schedule));
+    socket.on('execution_log', schedule);
+    socket.on('execution_status', schedule);
+    refresh();
+    return () => { stopped = true; clearTimeout(timer); socket.disconnect(); };
+  }, [activeExecutionId, id, user, resetNodeStates, setNodeState]);
 
   const handleSave = async () => {
     setSaveSuccess(false);
@@ -173,14 +141,19 @@ export default function WorkflowBuilder() {
     setIsExecuting(true);
     resetNodeStates();
     setExecutionLogs([]);
-    setLogsPanelOpen(true);
-    
-    await saveCurrentWorkflow();
+    setClosedRun(null);
+    setRunStatus('');
+    setSaveError(null);
+    if (!await saveCurrentWorkflow()) {
+      setSaveError('Save failed. The workflow was not run.');
+      setIsExecuting(false);
+      return;
+    }
 
     try {
       const response = await api.post(`/workflows/${currentWorkflow._id}/execute`);
       if (response.data && response.data.success) {
-        setActiveExecutionId(response.data.execution._id);
+        await router.replace({ pathname: router.pathname, query: { id, run: response.data.execution._id } }, undefined, { shallow: true });
       }
     } catch (err) {
       setSaveError(err.response?.data?.message || 'Failed to trigger workflow execution run.');
@@ -230,6 +203,7 @@ export default function WorkflowBuilder() {
 
         {/* Builder Layout Container */}
         <div className="flex-1 flex flex-col -m-4 sm:-m-8 h-[calc(100vh-65px)] overflow-hidden bg-[var(--bg-canvas)]">
+          {saveError && <p role="alert" className="px-4 py-2 text-sm text-rose-500">{saveError}</p>}
           {/* Top Toolbar */}
           <div className="h-14 sm:h-16 border-b border-[var(--color-border-subtle)] bg-[var(--bg-canvas)]/90 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between shrink-0 z-10 gap-2">
             <div className="flex items-center gap-2 sm:gap-4 min-w-0">
@@ -262,6 +236,7 @@ export default function WorkflowBuilder() {
 
             {/* Toolbar Actions */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              {activeExecutionId && !logsPanelOpen && <button onClick={() => setClosedRun(null)} className="text-xs underline">Logs</button>}
               {saveSuccess && (
                 <span className="hidden md:flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-300 font-mono font-bold bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-3 py-1 rounded-full select-none">
                   <CheckCircle size={12} /> Saved
@@ -270,7 +245,7 @@ export default function WorkflowBuilder() {
 
               <button
                 onClick={handleSave}
-                disabled={isExecuting}
+                disabled={isExecuting || loading || !currentWorkflow}
                 className="h-9 sm:h-10 px-2.5 sm:px-4 rounded-full text-xs font-semibold border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-card-soft)] disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
                 title="Save Workflow"
               >
@@ -280,7 +255,7 @@ export default function WorkflowBuilder() {
 
               <button
                 onClick={handleDuplicate}
-                disabled={isExecuting}
+                disabled={isExecuting || loading || !currentWorkflow}
                 className="h-9 sm:h-10 px-2.5 sm:px-4 rounded-full text-xs font-semibold border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-card-soft)] disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
                 title="Clone Workflow"
               >
@@ -290,7 +265,7 @@ export default function WorkflowBuilder() {
 
               <button
                 onClick={handleDelete}
-                disabled={isExecuting}
+                disabled={isExecuting || loading || !currentWorkflow}
                 className="h-9 sm:h-10 px-2.5 sm:px-4 rounded-full text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300 disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
                 title="Delete Workflow"
               >
@@ -300,7 +275,7 @@ export default function WorkflowBuilder() {
 
               <button
                 onClick={handleExecute}
-                disabled={isExecuting}
+                disabled={isExecuting || loading || !currentWorkflow}
                 className="h-9 sm:h-10 px-3.5 sm:px-5 rounded-full text-xs font-semibold bg-[var(--color-text-primary)] hover:opacity-90 disabled:opacity-60 text-[var(--color-canvas)] flex items-center gap-1.5 sm:gap-2 transition-all shadow-xs cursor-pointer"
               >
                 {isExecuting ? (
@@ -345,7 +320,7 @@ export default function WorkflowBuilder() {
                 </button>
                 {selectedNodeId && (
                   <button
-                    onClick={() => setMobileConfigOpen(true)}
+                    onClick={() => setHiddenNode(null)}
                     className="h-10 px-4 rounded-full border border-[var(--color-border-subtle)] bg-[var(--card-bg)] text-[var(--color-text-primary)] backdrop-blur-md text-xs font-semibold flex items-center gap-1.5 shadow-xl cursor-pointer"
                   >
                     <Sliders size={14} />
@@ -367,16 +342,16 @@ export default function WorkflowBuilder() {
               {/* Mobile Config Drawer (< lg) */}
               {mobileConfigOpen && selectedNodeId && (
                 <div className="lg:hidden fixed inset-0 z-50 flex justify-end">
-                  <div className="fixed inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setMobileConfigOpen(false)}></div>
+                  <div className="fixed inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setHiddenNode(selectedNodeId)}></div>
                   <div className="relative z-10 w-80 max-w-[90vw] h-full shadow-2xl animate-fade-in">
-                    <NodeConfigPanel onClose={() => setMobileConfigOpen(false)} />
+                    <NodeConfigPanel onClose={() => setHiddenNode(selectedNodeId)} />
                   </div>
                 </div>
               )}
             </ReactFlowProvider>
           </div>
 
-          {/* Execution Logs Console */}
+          {/* Execution logs ? {runStatus} */}
           {logsPanelOpen && (
             <div className="h-48 border-t border-[var(--color-border-subtle)] bg-[var(--bg-canvas)] flex flex-col shrink-0 z-20 shadow-lg">
               <div className="px-4 py-2 border-b border-[var(--color-border-subtle)] bg-[var(--color-surface)] flex items-center justify-between select-none">
@@ -385,7 +360,7 @@ export default function WorkflowBuilder() {
                   <span className="text-[10px] font-mono font-bold text-[var(--color-text-primary)] uppercase tracking-widest">Execution Logs Console</span>
                 </div>
                 <button
-                  onClick={() => setLogsPanelOpen(false)}
+                  onClick={() => setClosedRun(activeExecutionId)}
                   className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] text-xs font-bold cursor-pointer"
                 >
                   Close Console

@@ -35,7 +35,18 @@ Important layout & graph rules:
 2. Layout positions sequentially by incrementing x coordinates: trigger at x: 100, y: 150; node 2 at x: 350, y: 150; node 3 at x: 600, y: 150.
 3. If using a conditional-branch node (If/Else), place the target 'True' action node at x: 850, y: 50, and the target 'False' action node at x: 850, y: 250.
 4. Keep per-node config structures simple (e.g. for slack-action include { channel: "#feed", text: "Alert: {{input}}" }).
-5. Respond ONLY with valid, minified JSON. Do not write explanations. Do not wrap in markdown code blocks.`;
+5. For conditions use config.condition with a single comparison such as {{input.sentiment}} === 'negative'. Label the outgoing edges "true" and "false".
+6. Respond ONLY with valid, minified JSON. Do not write explanations. Do not wrap in markdown code blocks.`;
+
+function parseGraph(text) {
+  const graph = JSON.parse(text);
+  if (!Array.isArray(graph?.nodes) || !graph.nodes.some(n => n.type?.endsWith('-trigger')) ||
+      !graph.nodes.every(n => n.id && n.data?.label && Number.isFinite(n.position?.x) && Number.isFinite(n.position?.y)) ||
+      !Array.isArray(graph.edges)) {
+    throw new Error('Provider returned an incomplete workflow');
+  }
+  return graph;
+}
 
 // Deterministic fallback rule-based builder
 function compileRuleBasedGraph(prompt) {
@@ -209,7 +220,7 @@ function compileRuleBasedGraph(prompt) {
 
     if (p.includes('discord')) actionTypeTrue = 'discord-action';
     if (p.includes('slack')) actionTypeTrue = 'slack-action';
-    if (p.includes('gmail') || p.includes('email') || p.includes('send email')) actionTypeFalse = 'gmail-action';
+    if (p.includes('send email') || p.includes('send gmail')) actionTypeFalse = 'gmail-action';
 
     // True Action Node (placed at y: 50)
     const nodeTrueId = 'node_action_true';
@@ -261,14 +272,14 @@ function compileRuleBasedGraph(prompt) {
       {
         id: `e_${branchId}-${nodeTrueId}`,
         source: branchId,
-        target: nodeTrueId,
+        target: nodeTrueId, label: 'true',
         animated: true,
         style: { stroke: 'rgba(255, 255, 255, 0.2)', strokeWidth: 2 }
       },
       {
         id: `e_${branchId}-${nodeFalseId}`,
         source: branchId,
-        target: nodeFalseId,
+        target: nodeFalseId, label: 'false',
         animated: true,
         style: { stroke: 'rgba(255, 255, 255, 0.2)', strokeWidth: 2 }
       }
@@ -348,6 +359,7 @@ async function generateGraphFromPrompt(prompt) {
     try {
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
+        signal: AbortSignal.timeout(25000),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${config.openrouterApiKey}`,
@@ -372,7 +384,7 @@ async function generateGraphFromPrompt(prompt) {
       if (text) {
         // Strip markdown code fences if output by LLM
         const cleanedText = text.replace(/```json/g, '').replace(/```/g, '').trim();
-        return JSON.parse(cleanedText);
+        return parseGraph(cleanedText);
       }
     } catch (err) {
       console.error('OpenRouter generation failed, trying Gemini API fallback...', err.message);
@@ -388,6 +400,7 @@ async function generateGraphFromPrompt(prompt) {
 
       const response = await fetch(url, {
         method: 'POST',
+        signal: AbortSignal.timeout(25000),
         headers: {
           'Content-Type': 'application/json'
         },
@@ -413,7 +426,7 @@ async function generateGraphFromPrompt(prompt) {
       const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
       if (text) {
         const cleanedText = text.replace(/```json/g, '').replace(/```/g, '').trim();
-        return JSON.parse(cleanedText);
+        return parseGraph(cleanedText);
       }
     } catch (err) {
       console.error('Gemini API generation failed, executing rule-based compiler...', err.message);

@@ -36,7 +36,7 @@ export interface Workflow {
   nodes: WorkflowNode[];
   edges: WorkflowEdge[];
   prompt?: string;
-  status?: 'IDLE' | 'RUNNING' | 'SUCCESS' | 'FAILED';
+  status?: 'draft' | 'active' | 'paused' | 'archived';
   createdAt?: string;
   updatedAt?: string;
 }
@@ -69,10 +69,10 @@ export interface Integration {
 }
 
 export interface NotificationItem {
-  id: string;
+  _id: string;
   title: string;
   message: string;
-  type: 'info' | 'error' | 'success';
+  type: 'info' | 'failure' | 'warning' | 'success';
   read: boolean;
   createdAt: string;
 }

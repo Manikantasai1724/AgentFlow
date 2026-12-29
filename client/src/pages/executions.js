@@ -3,6 +3,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import ProtectedRoute from '../components/ProtectedRoute';
 import AppShell from '../components/AppShell';
+import useAuthStore from '../store/authStore';
 import api from '../utils/api';
 import {
   Activity,
@@ -26,10 +27,12 @@ export default function ExecutionsHistory() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
 
+  const user = useAuthStore(state => state.user);
   const fetchExecutions = async () => {
     try {
       const response = await api.get('/executions');
       if (response.data && response.data.success) {
+        setError(null);
         setExecutions(response.data.executions);
       }
       setLoading(false);
@@ -40,8 +43,11 @@ export default function ExecutionsHistory() {
   };
 
   useEffect(() => {
-    fetchExecutions();
-  }, []);
+    if (!user) return;
+    const first = setTimeout(fetchExecutions, 0);
+    const timer = setInterval(fetchExecutions, 15000);
+    return () => { clearTimeout(first); clearInterval(timer); };
+  }, [user]);
 
   const getStatusBadge = (status) => {
     switch (status) {
@@ -85,7 +91,7 @@ export default function ExecutionsHistory() {
   };
 
   const filteredExecutions = executions.filter((item) => {
-    const wfName = item.workflowId?.name || item.workflowSnapshot?.name || 'Workflow';
+    const wfName = item.workflow?.name || 'Workflow';
     const matchesSearch = wfName.toLowerCase().includes(searchTerm.toLowerCase());
     if (statusFilter === 'ALL') return matchesSearch;
     return matchesSearch && item.status === statusFilter;
@@ -163,7 +169,7 @@ export default function ExecutionsHistory() {
               {/* Mobile Card List (< sm) */}
               <div className="block sm:hidden space-y-3">
                 {filteredExecutions.map((item) => {
-                  const wfName = item.workflowId?.name || item.workflowSnapshot?.name || 'Untitled Workflow';
+                  const wfName = item.workflow?.name || 'Untitled Workflow';
                   return (
                     <div
                       key={item._id || item.id}
@@ -181,13 +187,13 @@ export default function ExecutionsHistory() {
                         <div className="flex items-center gap-2 mt-1 text-[11px] font-mono text-[var(--color-text-secondary)]">
                           <span>Retries: {item.retryCount || 0}</span>
                           <span>•</span>
-                          <span>{new Date(item.createdAt || Date.now()).toLocaleTimeString()}</span>
+                          <span>{new Date(item.createdAt).toLocaleTimeString()}</span>
                         </div>
                       </div>
 
                       <div className="pt-2 border-t border-[var(--color-border-subtle)]/60 flex justify-end">
                         <Link
-                          href={`/workflows/${item.workflowId?._id || item.workflowId || 'wf_1'}`}
+                          href={`/workflows/${item.workflow._id}?run=${item._id}`}
                           className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-xs font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-text-primary)] hover:text-[var(--color-canvas)] transition-all"
                         >
                           <span>Inspect Canvas</span>
@@ -214,7 +220,7 @@ export default function ExecutionsHistory() {
                   </thead>
                   <tbody className="divide-y divide-[var(--color-border-subtle)]/60 text-xs">
                     {filteredExecutions.map((item) => {
-                      const wfName = item.workflowId?.name || item.workflowSnapshot?.name || 'Untitled Workflow';
+                      const wfName = item.workflow?.name || 'Untitled Workflow';
                       return (
                         <tr key={item._id || item.id} className="hover:bg-[var(--color-surface)]/50 transition-colors">
                           <td className="py-4 px-4">{getStatusBadge(item.status)}</td>
@@ -222,11 +228,11 @@ export default function ExecutionsHistory() {
                           <td className="py-4 px-4 font-mono text-[var(--color-text-secondary)]">{formatDuration(item.duration)}</td>
                           <td className="py-4 px-4 font-mono text-[var(--color-text-secondary)]">{item.retryCount || 0}</td>
                           <td className="py-4 px-4 font-mono text-[var(--color-text-secondary)]">
-                            {new Date(item.createdAt || Date.now()).toLocaleString()}
+                            {new Date(item.createdAt).toLocaleString()}
                           </td>
                           <td className="py-4 px-4 text-right">
                             <Link
-                              href={`/workflows/${item.workflowId?._id || item.workflowId || 'wf_1'}`}
+                              href={`/workflows/${item.workflow._id}?run=${item._id}`}
                               className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[11px] font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-text-primary)] hover:text-[var(--color-canvas)] transition-all"
                             >
                               <span>Inspect Canvas</span>

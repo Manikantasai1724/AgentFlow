@@ -1,3 +1,4 @@
+const config = require('../config/env');
 const User = require('../models/User');
 const { createSession, clearSession } = require('../services/sessionService');
 
@@ -11,7 +12,7 @@ exports.logout = (req, res) => {
 // @access  Public
 exports.register = async (req, res, next) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password } = req.body;
 
     // Check if user already exists
     const userExists = await User.findOne({ email });
@@ -24,7 +25,7 @@ exports.register = async (req, res, next) => {
       name,
       email,
       password,
-      role: role || 'operator',
+      role: 'operator',
     });
 
     // Track active login timestamp
@@ -109,4 +110,33 @@ exports.getMe = async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+};
+
+function settings(user) {
+  const status = value => value ? 'Configured' : 'Missing';
+  return {
+    name: user.name, notifications: user.notifications,
+    providers: {
+      openrouter: status(config.openrouterApiKey),
+      gemini: status(config.geminiApiKey),
+      encryptionKey: status(process.env.CREDENTIAL_ENCRYPTION_KEY),
+    },
+  };
+}
+
+exports.getSettings = (req, res) => res.json(settings(req.user));
+
+exports.updateSettings = async (req, res, next) => {
+  try {
+    const { name, notifications } = req.body;
+    const keys = ['success', 'failure', 'warning'];
+    if (typeof name !== 'string' || !name.trim() || name.length > 120 ||
+        !keys.every(key => typeof notifications?.[key] === 'boolean')) {
+      return res.status(400).json({ message: 'Enter a name and valid notification preferences.' });
+    }
+    req.user.name = name.trim();
+    for (const key of keys) req.user.notifications[key] = notifications[key];
+    await req.user.save();
+    res.json(settings(req.user));
+  } catch (err) { next(err); }
 };

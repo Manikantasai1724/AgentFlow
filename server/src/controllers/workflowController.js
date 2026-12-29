@@ -3,21 +3,21 @@ const Execution = require('../models/Execution');
 const ExecutionLog = require('../models/ExecutionLog');
 const aiService = require('../services/aiService');
 
-// @desc    Create an empty workflow
+// @desc    Create a workflow with its optional graph
 // @route   POST /api/workflows
 // @access  Private
 exports.createWorkflow = async (req, res, next) => {
   try {
-    const { name, description, tags } = req.body;
+    const { name, description, tags, trigger, nodes, edges } = req.body;
 
     const workflow = await Workflow.create({
       name: name || 'Untitled Workflow',
       description: description || '',
       owner: req.user._id,
       status: 'draft',
-      trigger: { type: 'manual', config: {} },
-      nodes: [],
-      edges: [],
+      trigger: trigger || { type: 'manual', config: {} },
+      nodes: nodes || [],
+      edges: edges || [],
       version: 1,
       tags: tags || [],
     });
@@ -81,8 +81,8 @@ exports.updateWorkflow = async (req, res, next) => {
     }
 
     // Detect modifications to increment version number
-    const nodesChanged = JSON.stringify(nodes) !== JSON.stringify(workflow.nodes);
-    const edgesChanged = JSON.stringify(edges) !== JSON.stringify(workflow.edges);
+    const nodesChanged = nodes !== undefined && JSON.stringify(nodes) !== JSON.stringify(workflow.nodes);
+    const edgesChanged = edges !== undefined && JSON.stringify(edges) !== JSON.stringify(workflow.edges);
     if (nodesChanged || edgesChanged) {
       workflow.version += 1;
     }
@@ -162,42 +162,44 @@ exports.deleteWorkflow = async (req, res, next) => {
 // @access  Private
 exports.getDashboardMetrics = async (req, res, next) => {
   try {
-    const totalWorkflows = await Workflow.countDocuments({ owner: req.user._id });
-    const activeWorkflows = await Workflow.countDocuments({ owner: req.user._id, status: 'active' });
-    
-    // Fetch user executions to compute status aggregates
-    const executions = await Execution.find()
-      .populate({
-        path: 'workflow',
-        select: 'name owner',
-      })
-      .sort({ createdAt: -1 });
-
-    const operatorExecutions = executions.filter(
-      (e) => e.workflow && e.workflow.owner.toString() === req.user._id.toString()
-    );
-
-    const totalExecutions = operatorExecutions.length;
-    const completedExecutions = operatorExecutions.filter((e) => e.status === 'COMPLETED').length;
-    const successRate = totalExecutions > 0 ? `${((completedExecutions / totalExecutions) * 100).toFixed(1)}%` : '100%';
-    const activeRuns = operatorExecutions.filter((e) => ['RUNNING', 'RETRYING'].includes(e.status)).length;
-
-    // Collect operator's workflows IDs
-    const userWorkflowIds = await Workflow.find({ owner: req.user._id }).distinct('_id');
-
-    // Fetch live logs for dashboard AI Activity feed
-    const recentActivityLogs = await ExecutionLog.find({
-      workflow: { $in: userWorkflowIds },
-    })
-      .sort({ createdAt: -1 })
-      .limit(10);
+    const workflows = await Workflow.find({ owner: req.user._id })
+      .select('name description status updatedAt').sort({ updatedAt: -1 }).lean();
+    const match = { workflow: { $in: workflows.map(w => w._id) } };
+    const [stats, recentActivityLogs, summaries] = await Promise.all([
+      Execution.aggregate([
+        { $match: match },
+        { $group: {
+          _id: '$workflow', count: { $sum: 1 }, lastRun: { $max: '$createdAt' },
+          completed: { $sum: { $cond: [{ $eq: ['$status', 'COMPLETED'] }, 1, 0] } },
+          active: { $sum: { $cond: [{ $in: ['$status', ['PENDING', 'RUNNING', 'RETRYING']] }, 1, 0] } },
+          retries: { $sum: '$retryCount' },
+        } },
+      ]),
+      ExecutionLog.find(match).select('-metadata').sort({ createdAt: -1 }).limit(10),
+      Execution.find(match).select('workflow status createdAt duration retryCount')
+        .sort({ createdAt: -1 }).limit(5).populate('workflow', 'name'),
+    ]);
+    const byId = new Map(stats.map(stat => [String(stat._id), stat]));
+    const rate = (completed, count) => count ? (completed * 100 / count).toFixed(1) + '%' : null;
+    for (const workflow of workflows) {
+      const stat = byId.get(String(workflow._id));
+      workflow.successRate = rate(stat?.completed, stat?.count);
+      workflow.lastRun = stat?.lastRun || null;
+    }
+    const sum = field => stats.reduce((total, row) => total + row[field], 0);
+    const totalWorkflows = workflows.length;
+    const activeWorkflows = workflows.filter(w => w.status === 'active').length;
+    const totalExecutions = sum('count');
+    const successRate = rate(sum('completed'), totalExecutions);
+    const activeRuns = sum('active');
 
     // AI Orchestrator Analytics
     const plannerRuns = recentActivityLogs.filter((l) => l.agent === 'planner').length;
-    const recoveryRetries = operatorExecutions.reduce((sum, e) => sum + (e.retryCount || 0), 0);
+    const recoveryRetries = sum('retries');
 
     return res.status(200).json({
       success: true,
+      workflows,
       metrics: {
         totalWorkflows,
         activeWorkflows,
@@ -205,11 +207,10 @@ exports.getDashboardMetrics = async (req, res, next) => {
         successRate,
         activeRuns: String(activeRuns),
         recentWorkflowActivity: recentActivityLogs,
-        executionSummaries: operatorExecutions.slice(0, 5),
+        executionSummaries: summaries,
         aiOrchestrationAnalytics: {
           plannerRuns,
           recoveryRetries,
-          confidenceAvg: '95.0%',
         },
       },
     });
@@ -228,7 +229,6 @@ exports.generateWorkflow = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Prompt query text is required' });
     }
 
-    console.log(`Generating workflow graph for prompt: "${prompt}"`);
     const compiledGraph = await aiService.generateGraphFromPrompt(prompt);
 
     return res.status(200).json({

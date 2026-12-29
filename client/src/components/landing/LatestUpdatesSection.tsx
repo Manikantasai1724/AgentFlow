@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
@@ -50,13 +51,12 @@ export default function LatestUpdatesSection() {
             Latest Platform Updates
           </h2>
         </div>
-        <a
-          href="/workflows/builder"
+        <Link href="/workflows/builder"
           className="text-xs sm:text-sm font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-text-secondary)] flex items-center gap-1 transition-colors"
         >
           <span>Try Interactive Builder</span>
           <ArrowUpRight size={16} />
-        </a>
+        </Link>
       </div>
 
       {/* Grid of Large Editorial Cards */}

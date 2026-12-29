@@ -5,7 +5,8 @@ const Notification = require('../models/Notification');
 // @access  Private
 exports.getNotifications = async (req, res, next) => {
   try {
-    const notifications = await Notification.find({ owner: req.user._id })
+    const hidden = ['success', 'failure', 'warning'].filter(type => req.user.notifications[type] === false);
+    const notifications = await Notification.find({ owner: req.user._id, type: { $nin: hidden } })
       .sort({ createdAt: -1 })
       .limit(30);
 

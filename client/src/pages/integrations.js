@@ -111,7 +111,7 @@ export default function IntegrationsDashboard() {
     <ProtectedRoute>
       <AppShell>
         <Head>
-          <title>OAuth Integrations | AgentFlow</title>
+          <title>Integration demos | AgentFlow</title>
         </Head>
 
         {/* Toast Banner */}
@@ -128,9 +128,9 @@ export default function IntegrationsDashboard() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
           <div>
-            <span className="text-xs uppercase tracking-[0.2em] font-mono font-bold text-[var(--color-text-secondary)]">ENTERPRISE CONNECTOR VAULT</span>
+            <span className="text-xs uppercase tracking-[0.2em] font-mono font-bold text-[var(--color-text-secondary)]">CONNECTOR DEMOS</span>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-text-primary)] mt-1">Third-Party Integrations</h1>
-            <p className="text-[var(--color-text-secondary)] text-xs sm:text-sm mt-1 font-medium">Link your production credentials encrypted at rest with hardware HSM support.</p>
+            <p className="text-[var(--color-text-secondary)] text-xs sm:text-sm mt-1 font-medium">These demo connections simulate account linking. For live Slack or Discord delivery, configure a webhook on the workflow node.</p>
           </div>
 
           <button
@@ -159,7 +159,7 @@ export default function IntegrationsDashboard() {
                     {isConnected ? (
                       <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        <span>CONNECTED</span>
+                        <span>DEMO ENABLED</span>
                       </span>
                     ) : (
                       <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-[var(--color-surface)] text-[var(--color-text-secondary)] border border-[var(--color-border-subtle)]">
@@ -174,7 +174,7 @@ export default function IntegrationsDashboard() {
 
                 <div className="mt-6 pt-5 sm:mt-8 sm:pt-6 border-t border-[var(--color-border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                   <div className="text-xs text-[var(--color-text-secondary)] font-mono break-all sm:truncate">
-                    {isConnected ? `Linked Account: ${connDetails?.accountName || 'Active Token'}` : 'OAuth 2.0 PKCE Protected'}
+                    {isConnected ? `Demo account: ${connDetails?.email || p.name}` : 'No provider access requested'}
                   </div>
 
                   {isConnected ? (
@@ -189,7 +189,7 @@ export default function IntegrationsDashboard() {
                       onClick={() => handleConnect(p.id)}
                       className="w-full sm:w-auto h-10 px-5 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] hover:opacity-90 text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs shrink-0"
                     >
-                      <span>Authorize OAuth</span>
+                      <span>Enable demo</span>
                       <ArrowRight size={14} />
                     </button>
                   )}

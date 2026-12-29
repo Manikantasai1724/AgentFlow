@@ -29,7 +29,7 @@ async function saveMemory(executionId, workflowId, key, value) {
 async function loadMemory(executionId) {
   try {
     const memoryRecords = await AgentMemory.find({ execution: executionId });
-    const memory = {};
+    const memory = Object.create(null);
     for (const record of memoryRecords) {
       memory[record.key] = record.value;
     }
@@ -75,8 +75,8 @@ const runOrchestrator = async (executionId) => {
 
   try {
     // Update execution status to RUNNING
-    execution.status = 'RUNNING';
-    await execution.save();
+    const claimed = await Execution.updateOne({ _id: executionId, status: 'PENDING' }, { status: 'RUNNING' });
+    if (!claimed.modifiedCount) return;
     socket.broadcastExecutionStatus(executionId.toString(), { status: 'RUNNING' });
 
     // Step 1: Planner Agent establishes topological node order path
@@ -85,6 +85,10 @@ const runOrchestrator = async (executionId) => {
     // Step 2: Load variable context
     const contextMemory = await loadMemory(executionId);
 
+    const resumed = new Set(Object.keys(contextMemory));
+    const { edges } = execution.snapshot;
+    const branches = new Set(orderedNodes.filter(node => node.type === 'condition-branch').map(node => node.id));
+    const skipped = new Set();
     // Step 3: Run planned nodes sequentially
     for (let i = 0; i < orderedNodes.length; i++) {
       const node = orderedNodes[i];
@@ -103,29 +107,24 @@ const runOrchestrator = async (executionId) => {
         return;
       }
 
-      // If condition-branch node ran and evaluated false, skip dependent child nodes
-      if (node.type !== 'default' && node.id === 'node_action_true' && contextMemory['node_logic_branch']?.result === false) {
-        await logAgentEvent({
-          executionId,
-          workflowId: execution.workflow,
-          nodeId: node.id,
-          agent: 'monitoring',
-          level: 'info',
-          message: `Skipping node "${node.data.label}" because logic condition branch evaluated False.`,
-        });
+      // Branch labels take priority. Unlabelled outputs follow canvas order (true, false).
+      const incoming = edges.filter(edge => edge.target === node.id);
+      const active = incoming.filter(edge => {
+        if (skipped.has(edge.source)) return false;
+        if (!branches.has(edge.source)) return true;
+        const label = String(edge.sourceHandle || edge.label || '').toLowerCase();
+        const positive = ['true', 'false'].includes(label) ? label === 'true'
+          : edges.find(e => e.source === edge.source) === edge;
+        return contextMemory[edge.source]?.result === positive;
+      });
+      if (incoming.length && !active.length) {
+        skipped.add(node.id);
+        await logAgentEvent({ executionId, workflowId: execution.workflow, nodeId: node.id,
+          agent: 'monitoring', level: 'info', message: 'Skipped inactive branch: ' + node.data.label });
         continue;
       }
-      if (node.type !== 'default' && node.id === 'node_action_false' && contextMemory['node_logic_branch']?.result === true) {
-        await logAgentEvent({
-          executionId,
-          workflowId: execution.workflow,
-          nodeId: node.id,
-          agent: 'monitoring',
-          level: 'info',
-          message: `Skipping node "${node.data.label}" because logic condition branch evaluated True.`,
-        });
-        continue;
-      }
+      contextMemory.input = active.length ? contextMemory[active[0].source] : execution.input;
+      if (resumed.has(node.id)) continue;
 
       // Update current executing node
       currentExec.currentNodeId = node.id;
@@ -136,6 +135,7 @@ const runOrchestrator = async (executionId) => {
       let output = null;
 
       while (!nodeExecuted) {
+        if (!await Execution.exists({ _id: executionId, status: { $in: ['RUNNING', 'RETRYING'] } })) return;
         try {
           // Execute node
           output = await executeNode(node, currentExec, contextMemory);
@@ -154,6 +154,11 @@ const runOrchestrator = async (executionId) => {
             await currentExec.save();
             socket.broadcastExecutionStatus(executionId.toString(), { status: 'RETRYING', retryCount: currentExec.retryCount });
 
+            if (ownerId) await Notification.create({
+              owner: ownerId, workflow: execution.workflow, execution: executionId,
+              type: 'warning', title: 'Retrying workflow step',
+              message: 'Retry ' + currentExec.retryCount + ' for ' + node.data.label,
+            });
             // Exponential backoff sleep wait
             await sleep(recoveryResult.delay);
           } else {
@@ -190,7 +195,8 @@ const runOrchestrator = async (executionId) => {
       // Save outputs to variable context
       contextMemory[node.id] = output;
       // Key memory by node name/label too for developer convenience
-      contextMemory[node.data.label.replace(/\s+/g, '_').toLowerCase()] = output;
+      const alias = node.data.label.replace(/\s+/g, '_').toLowerCase();
+      if (!orderedNodes.some(other => other.id === alias)) contextMemory[alias] = output;
       // Standard input variable matching for sequential runs
       contextMemory['input'] = output;
 
@@ -232,7 +238,8 @@ const runOrchestrator = async (executionId) => {
   } catch (err) {
     console.error('Fatal orchestrator unhandled crash:', err);
     const crashExec = await Execution.findById(executionId);
-    if (crashExec) {
+    if (crashExec && !['CANCELLED', 'PAUSED', 'COMPLETED'].includes(crashExec.status)) {
+      await logAgentEvent({ executionId, workflowId: execution.workflow, agent: 'monitoring', level: 'error', message: err.message });
       crashExec.status = 'FAILED';
       crashExec.error = { message: err.message, stack: err.stack, code: 'CRITICAL_CRASH' };
       await crashExec.save();

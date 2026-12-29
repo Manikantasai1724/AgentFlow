@@ -38,6 +38,9 @@ router.route('/')
     [
       body('name').optional().trim().notEmpty().withMessage('Workflow name cannot be empty'),
       body('description').optional().trim(),
+      body('nodes').optional().isArray(),
+      body('edges').optional().isArray(),
+      body('trigger').optional().isObject(),
       body('tags').optional().isArray().withMessage('Tags must be an array of strings'),
     ],
     validate,

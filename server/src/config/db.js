@@ -55,4 +55,5 @@ async function disconnectDB() {
   }
 }
 
-module.exports = { connectDB, disconnectDB };
+const getDatabaseMode = () => mongoServer ? 'temporary' : 'configured';
+module.exports = { connectDB, disconnectDB, getDatabaseMode };

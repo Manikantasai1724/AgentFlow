@@ -8,30 +8,30 @@ interface MetricItem {
   icon: LucideIcon;
 }
 
-export default function MetricGrid() {
+export default function MetricGrid({ data }: { data?: { totalWorkflows: number; activeWorkflows: number; activeRuns: string; successRate: string | null; totalExecutions: number } }) {
   const metrics: MetricItem[] = [
     {
       name: 'Total Workflows',
-      value: '12',
-      change: '+2 added this week',
+      value: String(data?.totalWorkflows ?? '?'),
+      change: data ? `${data.activeWorkflows} active` : '',
       icon: Zap,
     },
     {
       name: 'Active Runs',
-      value: '4',
-      change: 'Processing in queue',
+      value: data?.activeRuns ?? '?',
+      change: 'Queued or running',
       icon: Play,
     },
     {
-      name: 'System Success Rate',
-      value: '98.4%',
-      change: 'Last 1,000 executions',
+      name: 'Success Rate',
+      value: data?.successRate ?? '?',
+      change: 'Across all runs',
       icon: CheckCircle2,
     },
     {
-      name: 'Connected Integrations',
-      value: '4 / 4',
-      change: 'Gmail, Slack, Discord, Sheets',
+      name: 'Total Runs',
+      value: String(data?.totalExecutions ?? '?'),
+      change: 'Across saved workflows',
       icon: Power,
     },
   ];
@@ -43,7 +43,7 @@ export default function MetricGrid() {
         return (
           <div
             key={metric.name}
-            className="saas-glass-card p-4 sm:p-6 relative overflow-hidden group cursor-pointer"
+            className="saas-glass-card p-4 sm:p-6 relative overflow-hidden group"
           >
             <div className="flex items-center justify-between">
               <span className="text-[var(--color-text-secondary)] text-[10px] sm:text-[11px] font-mono font-bold tracking-widest uppercase">{metric.name}</span>

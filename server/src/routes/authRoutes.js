@@ -1,6 +1,6 @@
 const express = require('express');
 const { body } = require('express-validator');
-const { register, login, getMe, logout } = require('../controllers/authController');
+const { register, login, getMe, logout, getSettings, updateSettings } = require('../controllers/authController');
 const { protect } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 
@@ -11,6 +11,8 @@ const router = express.Router();
 router.get('/google', google.start);
 router.get('/google/callback', google.callback);
 router.post('/logout', logout);
+router.get('/settings', protect, getSettings);
+router.put('/settings', protect, updateSettings);
 router.get('/session', (req, res, next) => {
   // A fresh Google session takes priority over a pre-upgrade localStorage JWT.
   if (req.cookies[cookieName]) delete req.headers.authorization;
@@ -34,7 +36,7 @@ router.post(
       .withMessage('Password must be at least 6 characters long'),
     body('role')
       .optional()
-      .isIn(['admin', 'operator'])
+      .isIn(['operator'])
       .withMessage('Role must be either admin or operator'),
   ],
   validate,

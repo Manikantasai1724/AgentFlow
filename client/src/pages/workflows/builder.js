@@ -4,7 +4,6 @@ import { useRouter } from 'next/router';
 import ProtectedRoute from '../../components/ProtectedRoute';
 import AppShell from '../../components/AppShell';
 import api from '../../utils/api';
-import useWorkflowStore from '../../store/workflowStore';
 import {
   BrainCircuit,
   Terminal,
@@ -20,7 +19,7 @@ import {
 
 export default function WorkflowPromptBuilder() {
   const router = useRouter();
-  const createWorkflow = useWorkflowStore((state) => state.createWorkflow);
+  const [saving, setSaving] = useState(false);
 
   const [prompt, setPrompt] = useState('');
   const [generating, setGenerating] = useState(false);
@@ -75,27 +74,17 @@ export default function WorkflowPromptBuilder() {
     }
   };
 
-  const handleImport = async () => {
-    if (!compiledWorkflow) return;
-    
-    const saved = await createWorkflow(
-      compiledWorkflow.name,
-      compiledWorkflow.description
-    );
-
-    if (saved) {
-      try {
-        await api.put(`/workflows/${saved._id}`, {
-          nodes: compiledWorkflow.nodes,
-          edges: compiledWorkflow.edges,
-          trigger: compiledWorkflow.trigger,
-          tags: compiledWorkflow.tags,
-          status: 'draft'
-        });
-        router.push(`/workflows/${saved._id}`);
-      } catch (err) {
-        router.push(`/workflows/${saved._id}`);
-      }
+  const handleImport = async (graph) => {
+    if (saving) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const { data } = await api.post('/workflows', graph);
+      await router.push('/workflows/' + data.workflow._id);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not save the workflow. Please retry.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -128,6 +117,8 @@ export default function WorkflowPromptBuilder() {
                 </div>
               </div>
 
+              <button type="button" className="mb-4 text-sm font-semibold underline underline-offset-4" disabled={generating || saving} onClick={() => handleImport({ name: 'Untitled Workflow' })}>Start with a blank canvas</button>
+
               {error && (
                 <div className="mb-6 p-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300 text-xs font-medium flex items-start gap-3">
                   <AlertCircle className="mt-0.5 shrink-0" size={16} />
@@ -148,7 +139,7 @@ export default function WorkflowPromptBuilder() {
                   <span className="text-[11px] sm:text-xs text-[var(--color-text-secondary)] font-mono text-center sm:text-left">AgentFlow Compiler v2.4</span>
                   <button
                     type="submit"
-                    disabled={generating || !prompt.trim()}
+                    disabled={saving || generating || !prompt.trim()}
                     className="h-11 sm:h-12 px-6 sm:px-8 rounded-full bg-[var(--color-text-primary)] hover:opacity-90 disabled:opacity-50 text-[var(--color-canvas)] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer w-full sm:w-auto"
                   >
                     {generating ? (
@@ -176,7 +167,7 @@ export default function WorkflowPromptBuilder() {
                       onClick={() => setPrompt(s)}
                       className="w-full p-2.5 sm:p-3 rounded-xl bg-[var(--card-bg)] border border-[var(--color-border-subtle)] text-left text-[11px] sm:text-xs text-[var(--color-text-primary)] hover:border-[var(--color-text-primary)] transition-all font-mono cursor-pointer break-words leading-relaxed"
                     >
-                      "{s}"
+                      &ldquo;{s}&rdquo;
                     </button>
                   ))}
                 </div>
@@ -224,7 +215,8 @@ export default function WorkflowPromptBuilder() {
                   </div>
 
                   <button
-                    onClick={handleImport}
+                    disabled={saving}
+                    onClick={() => handleImport(compiledWorkflow)}
                     className="w-full h-12 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] font-semibold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-md cursor-pointer"
                   >
                     <span>Open in React Flow Canvas</span>

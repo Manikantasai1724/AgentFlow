@@ -31,6 +31,11 @@ const userSchema = new mongoose.Schema(
       enum: ['admin', 'operator'],
       default: 'operator',
     },
+    notifications: {
+      success: { type: Boolean, default: true },
+      failure: { type: Boolean, default: true },
+      warning: { type: Boolean, default: true },
+    },
     lastLogin: {
       type: Date,
     },

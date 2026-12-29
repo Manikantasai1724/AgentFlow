@@ -12,6 +12,9 @@ initSocket(server);
 
 // Spin up backend services
 async function startServer() {
+  if (process.env.DNS_SERVERS?.trim()) {
+    require('node:dns').setServers(process.env.DNS_SERVERS.split(',').map(value => value.trim()));
+  }
   console.log('Connecting to database...');
   await connectDB();
 

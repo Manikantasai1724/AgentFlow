@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
@@ -64,9 +65,12 @@ app.use('/api/auth', authLimiter);
 
 // Health monitoring endpoint
 app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    success: true,
-    status: 'healthy',
+  const connected = mongoose.connection.readyState === 1;
+  res.status(connected ? 200 : 503).json({
+    success: connected,
+    status: connected ? 'healthy' : 'database unavailable',
+    database: connected ? require('./config/db').getDatabaseMode() : 'offline',
+    queue: require('./services/queueService').getQueueMode(),
     timestamp: new Date(),
     uptime: process.uptime(),
     environment: process.env.NODE_ENV || 'development',

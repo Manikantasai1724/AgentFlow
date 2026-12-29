@@ -50,7 +50,7 @@ export default function DashboardPage() {
           Welcome back, Manikanta
         </h1>
         <p className="mt-2 text-sm text-slate-500">
-          You've learned for 12 days straight. Keep up the great work!
+          You&apos;ve learned for 12 days straight. Keep up the great work!
         </p>
       </motion.div>
 

@@ -5,7 +5,7 @@ import GoogleSignIn from '../components/GoogleSignIn';
 import Head from 'next/head';
 import useAuthStore from '../store/authStore';
 import useThemeStore from '../store/themeStore';
-import { ArrowRight, Lock, Mail, Eye, EyeOff, User, AlertCircle, Shield, Sun, Moon, ChevronDown } from 'lucide-react';
+import { ArrowRight, Lock, Mail, Eye, EyeOff, User, AlertCircle, Sun, Moon } from 'lucide-react';
 
 export default function Register() {
   const router = useRouter();
@@ -14,7 +14,6 @@ export default function Register() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('operator');
   const [showPassword, setShowPassword] = useState(false);
   const [localError, setLocalError] = useState(null);
 
@@ -42,7 +41,7 @@ export default function Register() {
       return;
     }
 
-    await register(name, email, password, role);
+    await register(name, email, password);
   };
 
   return (
@@ -155,27 +154,6 @@ export default function Register() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-mono font-bold text-[var(--color-text-primary)] uppercase tracking-wider mb-2">
-                  System Role
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-[var(--color-text-secondary)] pointer-events-none">
-                    <Shield size={16} />
-                  </div>
-                  <select
-                    value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                    className="w-full pl-11 pr-10 py-3 text-sm text-[var(--color-text-primary)] bg-[var(--color-surface)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] transition-all font-medium appearance-none cursor-pointer"
-                  >
-                    <option value="operator">System Operator</option>
-                    <option value="admin">Platform Administrator</option>
-                  </select>
-                  <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-[var(--color-text-secondary)]">
-                    <ChevronDown size={16} />
-                  </div>
-                </div>
-              </div>
 
               <button
                 type="submit"

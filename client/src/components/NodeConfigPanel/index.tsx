@@ -1,4 +1,4 @@
-import React, { useState, useEffect, ChangeEvent } from 'react';
+import React, { ChangeEvent } from 'react';
 import useWorkflowStateStore from '../../store/workflowStore';
 import { X, Trash2, Sliders, Info } from 'lucide-react';
 
@@ -10,15 +10,14 @@ export default function NodeConfigPanel({ onClose }: NodeConfigPanelProps) {
   const { currentWorkflow, selectedNodeId, setSelectedNodeId, updateNodeConfig, setNodes, setEdges } = useWorkflowStateStore();
   
   const node = currentWorkflow?.nodes.find((n) => n.id === selectedNodeId);
-  const [nodeLabel, setNodeLabel] = useState('');
-  const [config, setConfig] = useState<Record<string, any>>({});
-
-  useEffect(() => {
-    if (node) {
-      setNodeLabel(node.data?.label || '');
-      setConfig(node.data?.config || {});
-    }
-  }, [node, selectedNodeId]);
+  const nodeLabel = node?.data.label || '';
+  const config = node?.data.config || {};
+  const kind = node?.type === 'default' ? node.data.type : node?.type || node?.data.type;
+  const fields: Record<string, [string, string]> = {
+    'condition-branch': ['condition', 'Condition, e.g. {{input.sentiment}} === "negative"'],
+    'sentiment-classify': ['targetField', 'Text or variable to classify'],
+    'delay-timer': ['seconds', 'Delay in seconds (0?300)'],
+  };
 
   if (!node) {
     return (
@@ -33,14 +32,11 @@ export default function NodeConfigPanel({ onClose }: NodeConfigPanelProps) {
   }
 
   const handleConfigChange = (key: string, value: any) => {
-    const newConfig = { ...config, [key]: value };
-    setConfig(newConfig);
     updateNodeConfig(node.id, { [key]: value });
   };
 
   const handleLabelChange = (e: ChangeEvent<HTMLInputElement>) => {
     const newLabel = e.target.value;
-    setNodeLabel(newLabel);
     
     if (!currentWorkflow) return;
     const updatedNodes = currentWorkflow.nodes.map((n) => {
@@ -98,7 +94,7 @@ export default function NodeConfigPanel({ onClose }: NodeConfigPanelProps) {
           <Info size={14} className="text-[var(--color-text-primary)] shrink-0 mt-0.5" />
           <div>
             <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)] block">Node Metadata</span>
-            <span className="text-xs font-mono font-bold text-[var(--color-text-primary)] block mt-0.5">{node.type || 'Custom Action'}</span>
+            <span className="text-xs font-mono font-bold text-[var(--color-text-primary)] block mt-0.5">{kind || 'Custom Action'}</span>
           </div>
         </div>
 
@@ -107,7 +103,7 @@ export default function NodeConfigPanel({ onClose }: NodeConfigPanelProps) {
           <span className="text-[10px] font-mono font-bold text-[var(--color-text-secondary)] uppercase tracking-widest block">Parameter Settings</span>
 
           {/* 1. DISCORD ACTION */}
-          {node.type === 'discord-action' && (
+          {kind === 'discord-action' && (
             <>
               <div>
                 <label className="block text-xs font-mono text-[var(--color-text-secondary)] mb-1.5">Discord Webhook URL (Live)</label>
@@ -133,7 +129,7 @@ export default function NodeConfigPanel({ onClose }: NodeConfigPanelProps) {
           )}
 
           {/* 2. SLACK ACTION */}
-          {node.type === 'slack-action' && (
+          {kind === 'slack-action' && (
             <>
               <div>
                 <label className="block text-xs font-mono text-[var(--color-text-secondary)] mb-1.5">Slack Webhook URL / Channel</label>
@@ -162,7 +158,7 @@ export default function NodeConfigPanel({ onClose }: NodeConfigPanelProps) {
           )}
 
           {/* 3. HTTP / WEBHOOK ACTION */}
-          {(node.type === 'http-action' || node.type === 'webhook-action') && (
+          {(kind === 'http-action' || kind === 'webhook-action') && (
             <>
               <div>
                 <label className="block text-xs font-mono text-[var(--color-text-secondary)] mb-1.5">API Endpoint URL</label>
@@ -202,7 +198,7 @@ export default function NodeConfigPanel({ onClose }: NodeConfigPanelProps) {
           )}
 
           {/* 4. GMAIL ACTION */}
-          {node.type === 'gmail-action' && (
+          {kind === 'gmail-action' && (
             <>
               <div>
                 <label className="block text-xs font-mono text-[var(--color-text-secondary)] mb-1.5">Recipient Email (To)</label>
@@ -237,15 +233,23 @@ export default function NodeConfigPanel({ onClose }: NodeConfigPanelProps) {
           )}
 
           {/* 5. DEFAULT / OTHER NODES */}
-          {!['discord-action', 'slack-action', 'http-action', 'webhook-action', 'gmail-action'].includes(node.type || '') && (
+          {kind && fields[kind] && (
+            <label className="block text-xs font-semibold">
+              {fields[kind][1]}
+              <input className="mt-2 w-full rounded-xl border p-3" type={kind === 'delay-timer' ? 'number' : 'text'}
+                min={0} max={300} value={config[fields[kind][0]] ?? ''}
+                onChange={e => handleConfigChange(fields[kind][0], e.target.value)} />
+            </label>
+          )}
+          {!fields[kind || ''] && !['discord-action', 'slack-action', 'http-action', 'webhook-action', 'gmail-action'].includes(kind || '') && (
             <>
               <div>
                 <label className="block text-xs font-mono text-[var(--color-text-secondary)] mb-1.5">
-                  {node.type?.includes('llm') ? 'AI Instruction / Prompt' : 'Action Parameter'}
+                  {kind?.includes('llm') ? 'AI Instruction / Prompt' : 'Action Parameter'}
                 </label>
                 <textarea
                   value={config.prompt || config.text || ''}
-                  onChange={(e) => handleConfigChange(node.type?.includes('llm') ? 'prompt' : 'text', e.target.value)}
+                  onChange={(e) => handleConfigChange(kind?.includes('llm') ? 'prompt' : 'text', e.target.value)}
                   placeholder="Enter parameters or instructions (use {{input}} for upstream data)..."
                   className="w-full h-24 p-3 text-xs text-[var(--color-text-primary)] bg-[var(--card-bg)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] font-mono"
                 />
@@ -256,7 +260,7 @@ export default function NodeConfigPanel({ onClose }: NodeConfigPanelProps) {
                 <input
                   type="text"
                   value={config.recipient || config.channel || config.spreadsheetId || ''}
-                  onChange={(e) => handleConfigChange(node.type?.includes('sheets') ? 'spreadsheetId' : 'channel', e.target.value)}
+                  onChange={(e) => handleConfigChange(kind?.includes('sheets') ? 'spreadsheetId' : 'channel', e.target.value)}
                   placeholder="Identifier or target channel..."
                   className="w-full px-3.5 py-2 text-xs text-[var(--color-text-primary)] bg-[var(--card-bg)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] font-mono"
                 />

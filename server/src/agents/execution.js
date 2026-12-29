@@ -7,6 +7,7 @@ async function callLiveLLM(prompt) {
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${config.geminiApiKey}`;
       const res = await fetch(url, {
+        signal: AbortSignal.timeout(25000),
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
@@ -24,6 +25,7 @@ async function callLiveLLM(prompt) {
   if (config.openrouterApiKey && config.openrouterApiKey.trim() !== '') {
     try {
       const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        signal: AbortSignal.timeout(25000),
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -54,13 +56,13 @@ function interpolate(template, context) {
     const path = expression.trim().split('.');
     let value = context;
     for (const key of path) {
-      if (value && typeof value === 'object') {
+      if (value && typeof value === 'object' && Object.hasOwn(value, key)) {
         value = value[key];
       } else {
         value = undefined;
       }
     }
-    return value !== undefined ? value : match;
+    return value !== undefined && typeof value === 'object' ? JSON.stringify(value) : value ?? match;
   });
 }
 
@@ -76,7 +78,6 @@ const executeNode = async (node, execution, contextMemory) => {
     agent: 'execution',
     level: 'info',
     message: `Executing node step for "${data.label}" (${type})...`,
-    metadata: { config }
   });
 
   let output = {};
@@ -312,21 +313,27 @@ const executeNode = async (node, execution, contextMemory) => {
 
     // 4. LOGIC SWITCHES
     case 'condition-branch': {
-      const condition = config.condition;
-      let branchResult = false;
-      
-      if (condition) {
-        const resolvedCondition = interpolate(condition, contextMemory);
-        try {
-          branchResult = new Function(`return ${resolvedCondition}`)();
-        } catch (e) {
-          // String fallback check for tests
-          branchResult = resolvedCondition.includes('true') || 
-                         resolvedCondition.includes("negative === 'negative'") || 
-                         resolvedCondition.includes('negative === "negative"');
+      const condition = String(config.condition || '').trim();
+      // Parse the operator before substituting data so inputs are always values.
+      const parts = condition.match(/^(.+?)\s*(===|!==|==|!=|>=|<=|>|<)\s*(.+)$/);
+      const value = raw => interpolate(raw.trim().replace(/^(['"])(.*)\1$/, '$2'), contextMemory);
+      let branchResult;
+      if (parts) {
+        const left = value(parts[1]);
+        const right = value(parts[3]);
+        switch (parts[2]) {
+          case '===': case '==': branchResult = left === right; break;
+          case '!==': case '!=': branchResult = left !== right; break;
+          case '>': branchResult = Number(left) > Number(right); break;
+          case '<': branchResult = Number(left) < Number(right); break;
+          case '>=': branchResult = Number(left) >= Number(right); break;
+          case '<=': branchResult = Number(left) <= Number(right); break;
         }
+      } else {
+        const flag = value(condition);
+        if (!['true', 'false'].includes(flag)) throw new Error('Expected a boolean or comparison.');
+        branchResult = flag === 'true';
       }
-      
       output = {
         result: branchResult,
         conditionChecked: condition,
@@ -335,17 +342,17 @@ const executeNode = async (node, execution, contextMemory) => {
     }
 
     case 'delay-timer': {
-      const seconds = parseInt(config.seconds || '2', 10);
+      const seconds = Number(config.seconds ?? 2);
+      if (!Number.isFinite(seconds) || seconds < 0 || seconds > 300) throw new Error('Delay must be 0 to 300 seconds.');
       await logAgentEvent({
         executionId: execution._id,
         workflowId: execution.workflow,
         nodeId: id,
         agent: 'execution',
         level: 'info',
-        message: `Pausing thread execution for ${seconds}s (mock delay active)...`,
+        message: `Pausing thread execution for ${seconds}s...`,
       });
-      // Sleep briefly (100ms) in mock execution to verify fast
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise(resolve => setTimeout(resolve, seconds * 1000));
       
       output = {
         delayedSeconds: seconds,
