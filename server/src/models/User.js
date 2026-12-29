@@ -17,8 +17,14 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: true,
+      required: function () { return !this.googleSub; },
       select: false, // ensures password is not returned in queries by default
+    },
+    googleSub: {
+      type: String,
+      unique: true,
+      sparse: true,
+      immutable: true,
     },
     role: {
       type: String,

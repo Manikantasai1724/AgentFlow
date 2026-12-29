@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Head from 'next/head';
-import { useRouter } from 'next/router';
+import useAuthStore from '../store/authStore';
 import ProtectedRoute from '../components/ProtectedRoute';
 import AppShell from '../components/AppShell';
 import api from '../utils/api';
@@ -23,7 +23,7 @@ const SlackIcon = ({ className, size = 24 }) => (
 );
 
 export default function IntegrationsDashboard() {
-  const router = useRouter();
+  const user = useAuthStore(state => state.user);
   const [connections, setConnections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [toastMessage, setToastMessage] = useState(null);
@@ -41,27 +41,30 @@ export default function IntegrationsDashboard() {
   };
 
   useEffect(() => {
-    fetchConnections();
+    if (!user) return;
+    const controller = new AbortController();
+    api.get('/connections', { signal: controller.signal })
+      .then(({ data }) => setConnections(data.connections))
+      .catch(() => {})
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [user]);
 
-    if (router.query.success === 'true' && router.query.provider) {
-      const provName = router.query.provider;
-      const formattedName = provName === 'gmail' ? 'Gmail' :
-                            provName === 'sheets' ? 'Google Sheets' :
-                            provName === 'slack' ? 'Slack' : 'Discord';
-      setToastMessage(`Successfully authorized and linked your ${formattedName} account!`);
-      router.replace('/integrations', undefined, { shallow: true });
-      setTimeout(() => setToastMessage(null), 5000);
-    }
-  }, [router.query]);
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = setTimeout(() => setToastMessage(null), 5000);
+    return () => clearTimeout(timer);
+  }, [toastMessage]);
 
-  const handleConnect = (provider) => {
-    const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-    const token = localStorage.getItem('token');
-    if (!token) {
-      alert('Your user session is expired. Please login again.');
-      return;
+  const handleConnect = async (provider) => {
+    try {
+      await api.post(`/connections/oauth/${provider}`);
+      await fetchConnections();
+      const names = { gmail: 'Gmail', sheets: 'Google Sheets', slack: 'Slack', discord: 'Discord' };
+      setToastMessage(names[provider] + ' connected in demo mode.');
+    } catch {
+      alert('Could not connect account. Please try again.');
     }
-    window.location.href = `${apiBaseUrl}/api/connections/oauth/${provider}?token=${token}`;
   };
 
   const handleDisconnect = async (provider) => {
@@ -113,12 +116,12 @@ export default function IntegrationsDashboard() {
 
         {/* Toast Banner */}
         {toastMessage && (
-          <div className="mb-6 p-4 rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-semibold flex items-center justify-between shadow-xs">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-emerald-600" />
-              <span>{toastMessage}</span>
+          <div className="mb-6 p-4 rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center justify-between gap-3 shadow-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span className="truncate">{toastMessage}</span>
             </div>
-            <button onClick={() => setToastMessage(null)} className="text-emerald-700 font-bold">Dismiss</button>
+            <button onClick={() => setToastMessage(null)} className="text-emerald-700 dark:text-emerald-400 font-bold shrink-0 cursor-pointer hover:underline">Dismiss</button>
           </div>
         )}
 
@@ -126,13 +129,13 @@ export default function IntegrationsDashboard() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
           <div>
             <span className="text-xs uppercase tracking-[0.2em] font-mono font-bold text-[var(--color-text-secondary)]">ENTERPRISE CONNECTOR VAULT</span>
-            <h1 className="text-3xl font-bold tracking-tight text-[var(--color-text-primary)] mt-1">Third-Party Integrations</h1>
-            <p className="text-[var(--color-text-secondary)] text-sm mt-1 font-medium">Link your production credentials encrypted at rest with hardware HSM support.</p>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-text-primary)] mt-1">Third-Party Integrations</h1>
+            <p className="text-[var(--color-text-secondary)] text-xs sm:text-sm mt-1 font-medium">Link your production credentials encrypted at rest with hardware HSM support.</p>
           </div>
 
           <button
             onClick={fetchConnections}
-            className="h-11 px-6 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] hover:bg-[var(--color-card-soft)] text-[var(--color-text-primary)] text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer"
+            className="w-full sm:w-auto h-11 px-6 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] hover:bg-[var(--color-card-soft)] text-[var(--color-text-primary)] text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
           >
             <RefreshCw size={15} />
             <span>Check Auth Status</span>
@@ -147,7 +150,7 @@ export default function IntegrationsDashboard() {
             const connDetails = connections.find(c => c.provider === p.id);
 
             return (
-              <div key={p.id} className="saas-glass-card p-6 sm:p-8 flex flex-col justify-between">
+              <div key={p.id} className="saas-glass-card p-5 sm:p-7 lg:p-8 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-4">
                     <div className="w-12 h-12 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-text-primary)]">
@@ -166,25 +169,25 @@ export default function IntegrationsDashboard() {
                   </div>
 
                   <h3 className="text-xl font-bold text-[var(--color-text-primary)] tracking-tight">{p.name}</h3>
-                  <p className="text-sm text-[var(--color-text-secondary)] mt-2 leading-relaxed font-normal">{p.description}</p>
+                  <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] mt-2 leading-relaxed font-normal">{p.description}</p>
                 </div>
 
-                <div className="mt-8 pt-6 border-t border-[var(--color-border-subtle)] flex items-center justify-between">
-                  <div className="text-xs text-[var(--color-text-secondary)] font-mono">
+                <div className="mt-6 pt-5 sm:mt-8 sm:pt-6 border-t border-[var(--color-border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                  <div className="text-xs text-[var(--color-text-secondary)] font-mono break-all sm:truncate">
                     {isConnected ? `Linked Account: ${connDetails?.accountName || 'Active Token'}` : 'OAuth 2.0 PKCE Protected'}
                   </div>
 
                   {isConnected ? (
                     <button
                       onClick={() => handleDisconnect(p.id)}
-                      className="h-10 px-5 rounded-full border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300 text-xs font-semibold transition-all cursor-pointer"
+                      className="w-full sm:w-auto h-10 px-5 rounded-full border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300 text-xs font-semibold transition-all cursor-pointer text-center"
                     >
                       Disconnect
                     </button>
                   ) : (
                     <button
                       onClick={() => handleConnect(p.id)}
-                      className="h-10 px-5 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] hover:opacity-90 text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-xs"
+                      className="w-full sm:w-auto h-10 px-5 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] hover:opacity-90 text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs shrink-0"
                     >
                       <span>Authorize OAuth</span>
                       <ArrowRight size={14} />

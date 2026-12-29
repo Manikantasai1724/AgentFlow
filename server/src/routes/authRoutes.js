@@ -1,10 +1,27 @@
 const express = require('express');
 const { body } = require('express-validator');
-const { register, login, getMe } = require('../controllers/authController');
+const { register, login, getMe, logout } = require('../controllers/authController');
 const { protect } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 
+const google = require('../controllers/googleAuthController');
+const { cookieName, options } = require('../services/sessionService');
 const router = express.Router();
+
+router.get('/google', google.start);
+router.get('/google/callback', google.callback);
+router.post('/logout', logout);
+router.get('/session', (req, res, next) => {
+  // A fresh Google session takes priority over a pre-upgrade localStorage JWT.
+  if (req.cookies[cookieName]) delete req.headers.authorization;
+  else if (!req.get('Authorization')) return res.sendStatus(204);
+  next();
+}, protect, (req, res, next) => {
+  if (req.get('Authorization') && req.get('X-AgentFlow-Session') === 'cookie') {
+    res.cookie(cookieName, req.get('Authorization').slice(7), options);
+  }
+  next();
+}, getMe);
 
 // Route for operator / administrator registration
 router.post(

@@ -1,21 +1,24 @@
-import { useRef, useCallback } from 'react';
+import React, { useRef, useCallback, DragEvent, MouseEvent } from 'react';
 import {
   ReactFlow,
   Background,
   Controls,
   MiniMap,
   useReactFlow,
-  MarkerType
+  MarkerType,
+  Node,
+  Edge
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import useWorkflowStore from '../../store/workflowStore';
 import useThemeStore from '../../store/themeStore';
+import { WorkflowNode } from '../../types';
 
 let id = 0;
 const getId = () => `node_${Date.now()}_${id++}`;
 
 export default function WorkflowCanvas() {
-  const reactFlowWrapper = useRef(null);
+  const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const { screenToFlowPosition } = useReactFlow();
   const { theme } = useThemeStore();
   const isDark = theme === 'dark';
@@ -34,19 +37,19 @@ export default function WorkflowCanvas() {
   const nodes = currentWorkflow?.nodes || [];
   const edges = currentWorkflow?.edges || [];
 
-  const onDragOver = useCallback((event) => {
+  const onDragOver = useCallback((event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     event.dataTransfer.dropEffect = 'move';
   }, []);
 
   const onDrop = useCallback(
-    (event) => {
+    (event: DragEvent<HTMLDivElement>) => {
       event.preventDefault();
 
       const type = event.dataTransfer.getData('application/reactflow');
       const label = event.dataTransfer.getData('application/reactflow-label');
 
-      if (typeof type === 'undefined' || !type) {
+      if (!type) {
         return;
       }
 
@@ -55,7 +58,7 @@ export default function WorkflowCanvas() {
         y: event.clientY,
       });
 
-      const newNode = {
+      const newNode: WorkflowNode = {
         id: getId(),
         type: 'default',
         position,
@@ -83,7 +86,7 @@ export default function WorkflowCanvas() {
     [screenToFlowPosition, addNode, isDark]
   );
 
-  const onNodeClick = useCallback((event, node) => {
+  const onNodeClick = useCallback((_event: MouseEvent, node: Node) => {
     setSelectedNodeId(node.id);
   }, [setSelectedNodeId]);
 
@@ -131,10 +134,10 @@ export default function WorkflowCanvas() {
   return (
     <div className="flex-1 h-full relative bg-[var(--bg-canvas)]" ref={reactFlowWrapper}>
       <ReactFlow
-        nodes={nodesWithSelection}
-        edges={edges}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
+        nodes={nodesWithSelection as Node[]}
+        edges={edges as Edge[]}
+        onNodesChange={onNodesChange as any}
+        onEdgesChange={onEdgesChange as any}
         onConnect={onConnect}
         onDragOver={onDragOver}
         onDrop={onDrop}
@@ -153,7 +156,8 @@ export default function WorkflowCanvas() {
         <Background gap={20} size={1} color={isDark ? 'rgba(255, 255, 255, 0.1)' : '#D9D7D0'} />
         <Controls className="bg-[var(--card-bg)] border border-[var(--color-border-subtle)] text-[var(--color-text-primary)] rounded-2xl shadow-md p-1" />
         <MiniMap
-          style={{ height: 120, background: isDark ? '#14171D' : '#FAF9F5', borderRadius: '20px', border: isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #D9D7D0' }}
+          className="hidden md:block"
+          style={{ height: 110, width: 160, background: isDark ? '#14171D' : '#FAF9F5', borderRadius: '20px', border: isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #D9D7D0' }}
           nodeColor={() => (isDark ? '#FAF9F5' : '#181818')}
           maskColor={isDark ? 'rgba(9, 11, 14, 0.7)' : 'rgba(250, 249, 245, 0.7)'}
         />

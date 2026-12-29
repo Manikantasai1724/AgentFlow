@@ -4,7 +4,6 @@ import { User } from '@/types';
 
 interface AuthState {
   user: User | null;
-  token: string | null;
   loading: boolean;
   error: string | null;
   initialized: boolean;
@@ -12,13 +11,12 @@ interface AuthState {
   clearError: () => void;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   register: (name: string, email: string, password: string, role?: string) => Promise<{ success: boolean; error?: string }>;
-  logout: () => void;
+  logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
 }
 
-const useAuthStore = create<AuthState>((set) => ({
+const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
-  token: null,
   loading: false,
   error: null,
   initialized: false,
@@ -30,13 +28,8 @@ const useAuthStore = create<AuthState>((set) => ({
     set({ loading: true, error: null });
     try {
       const response = await api.post('/auth/login', { email, password });
-      const { token, user } = response.data;
-      
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('token', token);
-      }
-      
-      set({ token, user, loading: false });
+      localStorage.removeItem('token');
+      set({ user: response.data.user, loading: false, initialized: true });
       return { success: true };
     } catch (err: any) {
       const message = err.response?.data?.message || err.response?.data?.errors?.[0]?.message || 'Login failed';
@@ -49,13 +42,8 @@ const useAuthStore = create<AuthState>((set) => ({
     set({ loading: true, error: null });
     try {
       const response = await api.post('/auth/register', { name, email, password, role });
-      const { token, user } = response.data;
-      
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('token', token);
-      }
-      
-      set({ token, user, loading: false });
+      localStorage.removeItem('token');
+      set({ user: response.data.user, loading: false, initialized: true });
       return { success: true };
     } catch (err: any) {
       const message = err.response?.data?.message || err.response?.data?.errors?.[0]?.message || 'Registration failed';
@@ -64,30 +52,26 @@ const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  logout: () => {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('token');
-    }
-    set({ token: null, user: null, error: null });
+  logout: async () => {
+    await api.post('/auth/logout');
+    localStorage.removeItem('token');
+    set({ user: null, error: null });
   },
 
   checkAuth: async () => {
-    if (typeof window === 'undefined') return;
-    
-    const token = localStorage.getItem('token');
-    if (!token) {
-      set({ initialized: true, user: null, token: null });
-      return;
-    }
-
-    set({ loading: true, token });
+    if (typeof window === 'undefined' || get().loading || get().initialized) return;
+    set({ loading: true });
+    const legacy = localStorage.getItem('token');
     try {
-      const response = await api.get('/auth/me');
-      set({ user: response.data.user, loading: false, initialized: true });
-    } catch (err: any) {
-      console.error('Failed to restore session:', err?.message || err);
+      const response = await api.get('/auth/session', {
+        headers: legacy ? { Authorization: 'Bearer ' + legacy } : {},
+      });
       localStorage.removeItem('token');
-      set({ token: null, user: null, loading: false, initialized: true });
+      set({ user: response.data?.user || null });
+    } catch {
+      set({ user: null });
+    } finally {
+      set({ loading: false, initialized: true });
     }
   },
 }));

@@ -89,18 +89,18 @@ export default function Dashboard() {
         </Head>
 
         {/* Dashboard Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 sm:mb-8">
           <div>
             <span className="text-xs uppercase tracking-[0.2em] font-mono font-bold text-[var(--color-text-secondary)]">OPERATOR CONSOLE</span>
-            <h1 className="text-3xl font-bold tracking-tight text-[var(--color-text-primary)] mt-1">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-text-primary)] mt-1">
               Welcome back, <span className="text-[var(--color-text-primary)]">{user?.name || 'Operator'}</span>
             </h1>
-            <p className="text-[var(--color-text-secondary)] text-sm mt-1 font-medium">Monitor active multi-agent chains and live orchestration feeds.</p>
+            <p className="text-[var(--color-text-secondary)] text-xs sm:text-sm mt-1 font-medium">Monitor active multi-agent chains and live orchestration feeds.</p>
           </div>
           
           <Link
             href="/workflows/builder"
-            className="h-11 px-6 rounded-full text-sm font-semibold bg-[var(--color-text-primary)] hover:opacity-90 text-[var(--color-canvas)] flex items-center gap-2 transition-all shadow-md cursor-pointer"
+            className="h-11 px-6 rounded-full text-xs sm:text-sm font-semibold bg-[var(--color-text-primary)] hover:opacity-90 text-[var(--color-canvas)] flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer w-full sm:w-auto shrink-0"
           >
             <BrainCircuit size={16} />
             <span>Generate Visual Workflow</span>
@@ -111,18 +111,18 @@ export default function Dashboard() {
         <MetricGrid />
 
         {/* Core Layout Grid */}
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 sm:gap-8 items-start">
           {/* Left Column: Recent Workflows */}
           <div className="xl:col-span-2 space-y-6">
-            <div className="saas-glass-card p-6 sm:p-8">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div className="saas-glass-card p-4 sm:p-6 lg:p-8">
+              <div className="flex items-center justify-between gap-4 mb-5 sm:mb-6">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[var(--color-surface)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-text-primary)]">
+                  <div className="w-8 h-8 rounded-full bg-[var(--color-surface)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-text-primary)] shrink-0">
                     <ListTodo size={16} />
                   </div>
-                  <h2 className="text-xl font-bold text-[var(--color-text-primary)] tracking-tight">Active Workflows</h2>
+                  <h2 className="text-lg sm:text-xl font-bold text-[var(--color-text-primary)] tracking-tight">Active Workflows</h2>
                 </div>
-                <Link href="/workflows/builder" className="text-xs font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-text-secondary)] flex items-center gap-1">
+                <Link href="/workflows/builder" className="text-xs font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-text-secondary)] flex items-center gap-1 shrink-0">
                   <span>Build New</span>
                   <ArrowUpRight size={14} />
                 </Link>
@@ -142,12 +142,12 @@ export default function Dashboard() {
                     className="w-full pl-10 pr-4 py-2.5 bg-[var(--color-surface)] border border-[var(--color-border-subtle)] rounded-full text-xs font-medium focus:outline-none focus:border-[var(--color-text-primary)] transition-colors placeholder:text-[var(--color-text-secondary)] text-[var(--color-text-primary)]"
                   />
                 </div>
-                <div className="flex items-center gap-1 shrink-0 bg-[var(--color-surface)] border border-[var(--color-border-subtle)] p-1 rounded-full">
+                <div className="flex items-center gap-1 shrink-0 bg-[var(--color-surface)] border border-[var(--color-border-subtle)] p-1 rounded-full overflow-x-auto no-scrollbar w-full sm:w-auto justify-center sm:justify-start">
                   {['ALL', 'ACTIVE', 'PAUSED'].map((status) => (
                     <button
                       key={status}
                       onClick={() => setStatusFilter(status)}
-                      className={`px-4 py-1.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                      className={`px-3.5 sm:px-4 py-1.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer shrink-0 ${
                         statusFilter === status
                           ? 'bg-[var(--color-text-primary)] text-[var(--color-canvas)] shadow-xs'
                           : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
@@ -160,7 +160,7 @@ export default function Dashboard() {
               </div>
 
               {/* Workflows List */}
-              <div className="space-y-4">
+              <div className="space-y-3.5 sm:space-y-4">
                 {filteredWorkflows.length === 0 ? (
                   <div className="text-center py-12 border border-dashed border-[var(--color-border-subtle)] rounded-2xl">
                     <p className="text-[var(--color-text-secondary)] text-xs font-medium">No workflows found matching your filter.</p>
@@ -169,33 +169,34 @@ export default function Dashboard() {
                   filteredWorkflows.map((wf) => (
                     <div
                       key={wf.id}
-                      className="p-5 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--card-bg)] hover:border-[var(--color-text-primary)]/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 group shadow-xs"
+                      className="p-4 sm:p-5 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--card-bg)] hover:border-[var(--color-text-primary)]/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4 group shadow-xs"
                     >
-                      <div className="space-y-1">
+                      <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <h3 className="font-bold text-[var(--color-text-primary)] text-base group-hover:text-[var(--color-text-secondary)] transition-colors">{wf.name}</h3>
-                          <span className={`w-2 h-2 rounded-full ${
+                          <h3 className="font-bold text-[var(--color-text-primary)] text-sm sm:text-base group-hover:text-[var(--color-text-secondary)] transition-colors truncate">{wf.name}</h3>
+                          <span className={`w-2 h-2 rounded-full shrink-0 ${
                             wf.status === 'active' ? 'bg-emerald-500' : 'bg-amber-500'
                           }`}></span>
-                          <span className="text-[10px] font-mono uppercase font-bold text-[var(--color-text-secondary)]">
+                          <span className="text-[10px] font-mono uppercase font-bold text-[var(--color-text-secondary)] shrink-0">
                             {wf.status}
                           </span>
                         </div>
                         <p className="text-xs text-[var(--color-text-secondary)] max-w-md leading-relaxed">{wf.description}</p>
                       </div>
 
-                      <div className="flex items-center gap-6 sm:text-right shrink-0">
+                      <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-6 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-[var(--color-border-subtle)]/60 shrink-0">
                         <div>
                           <span className="text-[10px] text-[var(--color-text-secondary)] block uppercase font-mono font-bold">Success Rate</span>
-                          <span className="text-sm font-bold font-mono text-emerald-500">{wf.successRate}</span>
+                          <span className="text-xs sm:text-sm font-bold font-mono text-emerald-500">{wf.successRate}</span>
                         </div>
                         <div>
                           <span className="text-[10px] text-[var(--color-text-secondary)] block uppercase font-mono font-bold">Last Run</span>
-                          <span className="text-xs text-[var(--color-text-primary)] font-medium font-mono">{wf.lastRun}</span>
+                          <span className="text-[11px] sm:text-xs text-[var(--color-text-primary)] font-medium font-mono">{wf.lastRun}</span>
                         </div>
                         <Link
                           href={`/workflows/${wf.id}`}
-                          className="p-2.5 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-text-primary)] hover:text-[var(--color-canvas)] transition-colors"
+                          className="p-2 sm:p-2.5 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-text-primary)] hover:text-[var(--color-canvas)] transition-colors shrink-0"
+                          title="View Workflow"
                         >
                           <ExternalLink size={14} />
                         </Link>

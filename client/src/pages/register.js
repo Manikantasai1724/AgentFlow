@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
+import GoogleSignIn from '../components/GoogleSignIn';
 import Head from 'next/head';
 import useAuthStore from '../store/authStore';
 import useThemeStore from '../store/themeStore';
-import { ArrowRight, Lock, Mail, Eye, EyeOff, User, AlertCircle, Shield, Sun, Moon } from 'lucide-react';
+import { ArrowRight, Lock, Mail, Eye, EyeOff, User, AlertCircle, Shield, Sun, Moon, ChevronDown } from 'lucide-react';
 
 export default function Register() {
   const router = useRouter();
@@ -19,12 +20,11 @@ export default function Register() {
 
   useEffect(() => {
     clearError();
-    setLocalError(null);
   }, [clearError]);
 
   useEffect(() => {
     if (user) {
-      router.push('/dashboard');
+      router.replace('/dashboard');
     }
   }, [user, router]);
 
@@ -42,10 +42,7 @@ export default function Register() {
       return;
     }
 
-    const res = await register(name, email, password, role);
-    if (res.success) {
-      router.push('/dashboard');
-    }
+    await register(name, email, password, role);
   };
 
   return (
@@ -54,9 +51,9 @@ export default function Register() {
         <title>Operator Registration | AgentFlow</title>
       </Head>
 
-      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col items-center justify-center p-6 relative overflow-hidden font-sans transition-colors duration-300 selection:bg-[#181818] selection:text-[#FAF9F5]">
+      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col items-center justify-center p-4 sm:p-6 py-8 sm:py-12 relative overflow-hidden font-sans transition-colors duration-300 selection:bg-[#181818] selection:text-[#FAF9F5]">
         {/* Floating Theme Toggle in top-right */}
-        <div className="absolute top-6 right-6 z-20">
+        <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20">
           <button
             onClick={toggleTheme}
             className="w-10 h-10 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-card-soft)] flex items-center justify-center transition-all cursor-pointer shadow-xs"
@@ -67,8 +64,8 @@ export default function Register() {
           </button>
         </div>
 
-        <div className="w-full max-w-md z-10">
-          <div className="text-center mb-8 select-none">
+        <div className="w-full max-w-md z-10 my-auto">
+          <div className="text-center mb-6 sm:mb-8 select-none">
             <Link href="/" className="inline-flex items-center gap-3 group">
               <div className="w-10 h-10 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] flex items-center justify-center font-mono text-sm font-bold shadow-md">
                 AF
@@ -77,12 +74,12 @@ export default function Register() {
                 AgentFlow
               </span>
             </Link>
-            <p className="text-[var(--color-text-secondary)] text-sm mt-2 font-medium">Initialize Operator Credentials</p>
+            <p className="text-[var(--color-text-secondary)] text-xs sm:text-sm mt-2 font-medium">Initialize Operator Credentials</p>
           </div>
 
-          <div className="saas-glass-card p-8 sm:p-10 bg-[var(--card-bg)]">
-            <h2 className="text-2xl font-bold text-[var(--color-text-primary)] mb-2 tracking-tight">Create Operator Account</h2>
-            <p className="text-sm text-[var(--color-text-secondary)] mb-6">Setup your credentials to deploy multi-agent automation chains.</p>
+          <div className="saas-glass-card p-5 sm:p-8 lg:p-10 bg-[var(--card-bg)]">
+            <h2 className="text-xl sm:text-2xl font-bold text-[var(--color-text-primary)] mb-1 sm:mb-2 tracking-tight">Create Operator Account</h2>
+            <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] mb-6">Setup your credentials to deploy multi-agent automation chains.</p>
 
             {(localError || error) && (
               <div className="mb-6 p-4 rounded-2xl border border-rose-500/20 bg-rose-500/10 text-rose-500 text-xs font-medium flex items-start gap-3">
@@ -90,6 +87,8 @@ export default function Register() {
                 <span>{localError || error}</span>
               </div>
             )}
+
+            <GoogleSignIn page="register" disabled={loading} />
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
@@ -167,11 +166,14 @@ export default function Register() {
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
-                    className="w-full pl-11 pr-4 py-3 text-sm text-[var(--color-text-primary)] bg-[var(--color-surface)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] transition-all font-medium appearance-none cursor-pointer"
+                    className="w-full pl-11 pr-10 py-3 text-sm text-[var(--color-text-primary)] bg-[var(--color-surface)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] transition-all font-medium appearance-none cursor-pointer"
                   >
                     <option value="operator">System Operator</option>
                     <option value="admin">Platform Administrator</option>
                   </select>
+                  <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-[var(--color-text-secondary)]">
+                    <ChevronDown size={16} />
+                  </div>
                 </div>
               </div>
 

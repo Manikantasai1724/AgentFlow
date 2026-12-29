@@ -1,5 +1,12 @@
+import React from 'react';
+
+interface LogoItem {
+  name: string;
+  style: string;
+}
+
 export default function LogoCloudSection() {
-  const logos = [
+  const logos: LogoItem[] = [
     { name: 'LUMINA', style: 'tracking-[0.3em] font-light' },
     { name: 'VANGUARD', style: 'tracking-[0.25em] font-semibold' },
     { name: 'FRONTIER', style: 'tracking-[0.35em] font-bold' },

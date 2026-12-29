@@ -1,13 +1,17 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, ChangeEvent } from 'react';
 import useWorkflowStateStore from '../../store/workflowStore';
 import { X, Trash2, Sliders, Info } from 'lucide-react';
 
-export default function NodeConfigPanel() {
+interface NodeConfigPanelProps {
+  onClose?: () => void;
+}
+
+export default function NodeConfigPanel({ onClose }: NodeConfigPanelProps) {
   const { currentWorkflow, selectedNodeId, setSelectedNodeId, updateNodeConfig, setNodes, setEdges } = useWorkflowStateStore();
   
   const node = currentWorkflow?.nodes.find((n) => n.id === selectedNodeId);
   const [nodeLabel, setNodeLabel] = useState('');
-  const [config, setConfig] = useState({});
+  const [config, setConfig] = useState<Record<string, any>>({});
 
   useEffect(() => {
     if (node) {
@@ -18,7 +22,7 @@ export default function NodeConfigPanel() {
 
   if (!node) {
     return (
-      <div className="w-80 border-l border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 flex flex-col justify-center items-center text-center shrink-0 select-none">
+      <div className="hidden lg:flex w-80 border-l border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 flex-col justify-center items-center text-center shrink-0 select-none">
         <div className="w-12 h-12 rounded-full bg-[var(--card-bg)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-text-secondary)] mb-3">
           <Sliders size={20} />
         </div>
@@ -28,16 +32,17 @@ export default function NodeConfigPanel() {
     );
   }
 
-  const handleConfigChange = (key, value) => {
+  const handleConfigChange = (key: string, value: any) => {
     const newConfig = { ...config, [key]: value };
     setConfig(newConfig);
     updateNodeConfig(node.id, { [key]: value });
   };
 
-  const handleLabelChange = (e) => {
+  const handleLabelChange = (e: ChangeEvent<HTMLInputElement>) => {
     const newLabel = e.target.value;
     setNodeLabel(newLabel);
     
+    if (!currentWorkflow) return;
     const updatedNodes = currentWorkflow.nodes.map((n) => {
       if (n.id === node.id) {
         return { ...n, data: { ...n.data, label: newLabel } };
@@ -48,15 +53,17 @@ export default function NodeConfigPanel() {
   };
 
   const handleDeleteNode = () => {
+    if (!currentWorkflow) return;
     const updatedNodes = currentWorkflow.nodes.filter((n) => n.id !== node.id);
     const updatedEdges = currentWorkflow.edges.filter((e) => e.source !== node.id && e.target !== node.id);
     setNodes(updatedNodes);
     setEdges(updatedEdges);
     setSelectedNodeId(null);
+    if (onClose) onClose();
   };
 
   return (
-    <div className="w-80 border-l border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5 flex flex-col gap-5 overflow-y-auto shrink-0 select-none">
+    <div className="w-full sm:w-80 border-l border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5 flex flex-col gap-5 overflow-y-auto shrink-0 select-none h-full shadow-xl lg:shadow-none">
       {/* Panel Header */}
       <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] pb-3">
         <div className="flex items-center gap-2">
@@ -64,7 +71,10 @@ export default function NodeConfigPanel() {
           <h3 className="font-bold text-sm text-[var(--color-text-primary)]">Configure Node</h3>
         </div>
         <button
-          onClick={() => setSelectedNodeId(null)}
+          onClick={() => {
+            setSelectedNodeId(null);
+            if (onClose) onClose();
+          }}
           className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] p-1.5 rounded-full border border-[var(--color-border-subtle)] bg-[var(--card-bg)] cursor-pointer"
         >
           <X size={14} />
@@ -227,7 +237,7 @@ export default function NodeConfigPanel() {
           )}
 
           {/* 5. DEFAULT / OTHER NODES */}
-          {!['discord-action', 'slack-action', 'http-action', 'webhook-action', 'gmail-action'].includes(node.type) && (
+          {!['discord-action', 'slack-action', 'http-action', 'webhook-action', 'gmail-action'].includes(node.type || '') && (
             <>
               <div>
                 <label className="block text-xs font-mono text-[var(--color-text-secondary)] mb-1.5">

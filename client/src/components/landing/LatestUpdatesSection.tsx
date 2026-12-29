@@ -1,15 +1,25 @@
+import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 
+interface UpdateItem {
+  date: string;
+  tag: string;
+  title: string;
+  desc: string;
+  gradient: string;
+  height: string;
+}
+
 export default function LatestUpdatesSection() {
-  const updates = [
+  const updates: UpdateItem[] = [
     {
       date: '01 OCT 2026',
       tag: 'ARCHITECTURE',
       title: 'Introducing 5-Agent Chain & Self-Healing DAG Runtime',
       desc: 'How Planner, Execution, Validation, Recovery, and Monitoring agents cooperate to auto-repair broken API payloads in real time.',
       gradient: 'bg-mesh-indigo',
-      height: 'h-[320px]',
+      height: 'h-[240px] sm:h-[300px] lg:h-[320px]',
     },
     {
       date: '18 SEP 2026',
@@ -17,7 +27,7 @@ export default function LatestUpdatesSection() {
       title: 'From Prompt to Visual Graph in Sub-Seconds',
       desc: 'Synthesizing plain English instructions into executable React Flow node DAGs with LLM and fallback rule builders.',
       gradient: 'bg-mesh-coral',
-      height: 'h-[320px]',
+      height: 'h-[240px] sm:h-[300px] lg:h-[320px]',
     },
     {
       date: '04 SEP 2026',
@@ -25,24 +35,24 @@ export default function LatestUpdatesSection() {
       title: 'Zero-Trust OAuth 2.0 Credential Vault',
       desc: 'Encrypting Gmail, Slack, Discord, and Google Sheets OAuth refresh tokens at rest with AES-256 GCM security.',
       gradient: 'bg-mesh-teal',
-      height: 'h-[320px]',
+      height: 'h-[240px] sm:h-[300px] lg:h-[320px]',
     },
   ];
 
   return (
-    <section id="updates" className="py-24 sm:py-36 px-6 max-w-[1400px] mx-auto">
-      <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-12 gap-4">
+    <section id="updates" className="py-20 sm:py-32 lg:py-36 px-4 sm:px-6 max-w-[1400px] mx-auto">
+      <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 sm:mb-12 gap-4">
         <div>
           <div className="text-xs uppercase tracking-[0.2em] font-mono font-bold text-[var(--color-text-secondary)] mb-2">
             RESEARCH & RELEASES
           </div>
-          <h2 className="text-4xl sm:text-5xl font-bold tracking-[-0.035em] text-[var(--color-text-primary)]">
+          <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.035em] text-[var(--color-text-primary)]">
             Latest Platform Updates
           </h2>
         </div>
         <a
           href="/workflows/builder"
-          className="text-sm font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-text-secondary)] flex items-center gap-1 transition-colors"
+          className="text-xs sm:text-sm font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-text-secondary)] flex items-center gap-1 transition-colors"
         >
           <span>Try Interactive Builder</span>
           <ArrowUpRight size={16} />

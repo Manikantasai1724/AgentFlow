@@ -6,7 +6,7 @@ export interface User {
   createdAt?: string;
 }
 
-export interface WorkflowNodeData {
+export interface WorkflowNodeData extends Record<string, unknown> {
   label: string;
   type: string;
   config?: Record<string, any>;

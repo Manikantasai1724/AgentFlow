@@ -53,13 +53,13 @@ export default function PlatformSettings() {
         {/* Page Header */}
         <div className="mb-8">
           <span className="text-xs uppercase tracking-[0.2em] font-mono font-bold text-[var(--color-text-secondary)]">SECURITY & PREFERENCES</span>
-          <h1 className="text-3xl font-bold tracking-tight text-[var(--color-text-primary)] mt-1">Platform Settings</h1>
-          <p className="text-[var(--color-text-secondary)] text-sm mt-1 font-medium">Manage operator profile credentials, notification dispatch rules, and HSM keys.</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-text-primary)] mt-1">Platform Settings</h1>
+          <p className="text-[var(--color-text-secondary)] text-xs sm:text-sm mt-1 font-medium">Manage operator profile credentials, notification dispatch rules, and HSM keys.</p>
         </div>
 
         {saveSuccess && (
           <div className="mb-6 p-4 rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2">
-            <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400" />
+            <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>Platform preferences updated successfully.</span>
           </div>
         )}
@@ -68,13 +68,13 @@ export default function PlatformSettings() {
           {/* Main Form Left */}
           <div className="lg:col-span-8 space-y-6">
             {/* Operator Profile */}
-            <div className="saas-glass-card p-6 sm:p-8">
+            <div className="saas-glass-card p-5 sm:p-8">
               <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[var(--color-border-subtle)]">
-                <div className="w-10 h-10 rounded-full bg-[var(--color-surface)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-text-primary)]">
+                <div className="w-10 h-10 rounded-full bg-[var(--color-surface)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-text-primary)] shrink-0">
                   <User size={18} />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-[var(--color-text-primary)]">Operator Profile</h2>
+                  <h2 className="text-lg sm:text-xl font-bold text-[var(--color-text-primary)]">Operator Profile</h2>
                   <p className="text-xs text-[var(--color-text-secondary)]">Update personal identity and contact preferences.</p>
                 </div>
               </div>
@@ -104,7 +104,7 @@ export default function PlatformSettings() {
                 <div className="pt-4 flex justify-end">
                   <button
                     type="submit"
-                    className="h-11 px-8 rounded-full bg-[var(--color-text-primary)] hover:opacity-90 text-[var(--color-canvas)] text-sm font-semibold transition-all shadow-xs cursor-pointer"
+                    className="w-full sm:w-auto h-11 px-8 rounded-full bg-[var(--color-text-primary)] hover:opacity-90 text-[var(--color-canvas)] text-sm font-semibold transition-all shadow-xs cursor-pointer text-center"
                   >
                     Save Changes
                   </button>
@@ -113,13 +113,13 @@ export default function PlatformSettings() {
             </div>
 
             {/* Notification Rules */}
-            <div className="saas-glass-card p-6 sm:p-8">
+            <div className="saas-glass-card p-5 sm:p-8">
               <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[var(--color-border-subtle)]">
-                <div className="w-10 h-10 rounded-full bg-[var(--color-surface)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-text-primary)]">
+                <div className="w-10 h-10 rounded-full bg-[var(--color-surface)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-text-primary)] shrink-0">
                   <Bell size={18} />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-[var(--color-text-primary)]">Notification Rules</h2>
+                  <h2 className="text-lg sm:text-xl font-bold text-[var(--color-text-primary)]">Notification Rules</h2>
                   <p className="text-xs text-[var(--color-text-secondary)]">Configure alerts for workflow execution events.</p>
                 </div>
               </div>
@@ -130,14 +130,14 @@ export default function PlatformSettings() {
                   { state: notifyFailure, setter: setNotifyFailure, label: 'Workflow Execution Failures', desc: 'Alert immediately when an unrecoverable failure occurs.' },
                   { state: notifyEscalation, setter: setNotifyEscalation, label: 'Agent Healing Escalations', desc: 'Notify when Recovery Agent requests manual operator intervention.' },
                 ].map((rule, idx) => (
-                  <div key={idx} className="flex items-center justify-between p-4 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--card-bg)]">
-                    <div>
+                  <div key={idx} className="flex items-center justify-between p-4 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--card-bg)] gap-3 sm:gap-4">
+                    <div className="min-w-0">
                       <div className="text-sm font-bold text-[var(--color-text-primary)]">{rule.label}</div>
                       <div className="text-xs text-[var(--color-text-secondary)] mt-0.5">{rule.desc}</div>
                     </div>
                     <button
                       onClick={() => rule.setter(!rule.state)}
-                      className={`w-12 h-6 rounded-full p-1 transition-colors cursor-pointer ${rule.state ? 'bg-[var(--color-text-primary)]' : 'bg-[var(--color-border-subtle)]'}`}
+                      className={`w-12 h-6 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${rule.state ? 'bg-[var(--color-text-primary)]' : 'bg-[var(--color-border-subtle)]'}`}
                     >
                       <div className={`w-4 h-4 rounded-full bg-[var(--color-canvas)] transition-transform ${rule.state ? 'translate-x-6' : 'translate-x-0'}`}></div>
                     </button>

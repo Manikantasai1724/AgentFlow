@@ -29,9 +29,9 @@ async function connectDB() {
   // Attempt connection to the specified MONGO_URI
   try {
     await mongoose.connect(config.mongoUri, options);
-    console.log('MongoDB Connected successfully to:', config.mongoUri);
+    console.log('MongoDB connected successfully.');
   } catch (err) {
-    console.error(`MongoDB connection to ${config.mongoUri} failed:`, err.message);
+    console.error('MongoDB connection failed:', err.name);
     console.log('Attempting in-memory database fallback after connection failure...');
     try {
       const { MongoMemoryServer } = require('mongodb-memory-server');

@@ -1,12 +1,9 @@
 const User = require('../models/User');
-const jwt = require('jsonwebtoken');
-const config = require('../config/env');
+const { createSession, clearSession } = require('../services/sessionService');
 
-// Helper to sign JWT tokens valid for 30 days
-const generateToken = (id) => {
-  return jwt.sign({ id }, config.jwtSecret, {
-    expiresIn: '30d',
-  });
+exports.logout = (req, res) => {
+  clearSession(res);
+  res.sendStatus(204);
 };
 
 // @desc    Register a new user
@@ -30,11 +27,10 @@ exports.register = async (req, res, next) => {
       role: role || 'operator',
     });
 
-    const token = generateToken(user._id);
-
     // Track active login timestamp
     user.lastLogin = new Date();
     await user.save();
+    const token = createSession(res, user, req.get('X-AgentFlow-Session') === 'cookie');
 
     return res.status(201).json({
       success: true,
@@ -48,6 +44,9 @@ exports.register = async (req, res, next) => {
       },
     });
   } catch (err) {
+    if (err.code === 11000) {
+      return res.status(409).json({ success: false, message: 'This email is already registered.' });
+    }
     next(err);
   }
 };
@@ -61,7 +60,7 @@ exports.login = async (req, res, next) => {
 
     // Locate user and explicitly select password field
     const user = await User.findOne({ email }).select('+password');
-    if (!user) {
+    if (!user?.password) {
       return res.status(401).json({ success: false, message: 'Invalid credentials' });
     }
 
@@ -71,11 +70,10 @@ exports.login = async (req, res, next) => {
       return res.status(401).json({ success: false, message: 'Invalid credentials' });
     }
 
-    const token = generateToken(user._id);
-
     // Track active login timestamp
     user.lastLogin = new Date();
     await user.save();
+    const token = createSession(res, user, req.get('X-AgentFlow-Session') === 'cookie');
 
     return res.status(200).json({
       success: true,

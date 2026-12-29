@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
+import GoogleSignIn from '../components/GoogleSignIn';
 import Head from 'next/head';
 import useAuthStore from '../store/authStore';
 import useThemeStore from '../store/themeStore';
@@ -17,12 +18,11 @@ export default function Login() {
 
   useEffect(() => {
     clearError();
-    setLocalError(null);
   }, [clearError]);
 
   useEffect(() => {
     if (user) {
-      router.push('/dashboard');
+      router.replace('/dashboard');
     }
   }, [user, router]);
 
@@ -35,10 +35,7 @@ export default function Login() {
       return;
     }
 
-    const res = await login(email, password);
-    if (res.success) {
-      router.push('/dashboard');
-    }
+    await login(email, password);
   };
 
   return (
@@ -47,9 +44,9 @@ export default function Login() {
         <title>Operator Sign In | AgentFlow</title>
       </Head>
 
-      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col items-center justify-center p-6 relative overflow-hidden font-sans transition-colors duration-300 selection:bg-[#181818] selection:text-[#FAF9F5]">
+      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col items-center justify-center p-4 sm:p-6 py-8 sm:py-12 relative overflow-hidden font-sans transition-colors duration-300 selection:bg-[#181818] selection:text-[#FAF9F5]">
         {/* Floating Theme Toggle in top-right */}
-        <div className="absolute top-6 right-6 z-20">
+        <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20">
           <button
             onClick={toggleTheme}
             className="w-10 h-10 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-card-soft)] flex items-center justify-center transition-all cursor-pointer shadow-xs"
@@ -60,9 +57,9 @@ export default function Login() {
           </button>
         </div>
 
-        <div className="w-full max-w-md z-10">
+        <div className="w-full max-w-md z-10 my-auto">
           {/* Logo & Header */}
-          <div className="text-center mb-8 select-none">
+          <div className="text-center mb-6 sm:mb-8 select-none">
             <Link href="/" className="inline-flex items-center gap-3 group">
               <div className="w-10 h-10 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] flex items-center justify-center font-mono text-sm font-bold shadow-md">
                 AF
@@ -71,12 +68,12 @@ export default function Login() {
                 AgentFlow
               </span>
             </Link>
-            <p className="text-[var(--color-text-secondary)] text-sm mt-2 font-medium">Operator Console Access Portal</p>
+            <p className="text-[var(--color-text-secondary)] text-xs sm:text-sm mt-2 font-medium">Operator Console Access Portal</p>
           </div>
 
-          <div className="saas-glass-card p-8 sm:p-10 bg-[var(--card-bg)]">
-            <h2 className="text-2xl font-bold text-[var(--color-text-primary)] mb-2 tracking-tight">Authenticate Session</h2>
-            <p className="text-sm text-[var(--color-text-secondary)] mb-6">Enter your operator credentials to access the console dashboard.</p>
+          <div className="saas-glass-card p-5 sm:p-8 lg:p-10 bg-[var(--card-bg)]">
+            <h2 className="text-xl sm:text-2xl font-bold text-[var(--color-text-primary)] mb-1 sm:mb-2 tracking-tight">Authenticate Session</h2>
+            <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] mb-6">Enter your operator credentials to access the console dashboard.</p>
 
             {/* Error alert */}
             {(localError || error) && (
@@ -85,6 +82,8 @@ export default function Login() {
                 <span>{localError || error}</span>
               </div>
             )}
+
+            <GoogleSignIn page="login" disabled={loading} />
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>

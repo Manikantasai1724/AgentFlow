@@ -1,29 +1,15 @@
-import axios, { InternalAxiosRequestConfig, AxiosResponse, AxiosError } from 'axios';
+import axios, { AxiosResponse, AxiosError } from 'axios';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
 const api = axios.create({
   baseURL: API_URL,
+  withCredentials: true,
   headers: {
+    'X-AgentFlow-Session': 'cookie',
     'Content-Type': 'application/json',
   },
 });
-
-// Request interceptor: Automatically attach token if saved
-api.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
-    if (typeof window !== 'undefined') {
-      const token = localStorage.getItem('token');
-      if (token && config.headers) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
-    }
-    return config;
-  },
-  (error: AxiosError) => {
-    return Promise.reject(error);
-  }
-);
 
 // Response interceptor: Clear session on unauthorized (401) errors
 api.interceptors.response.use(
@@ -33,7 +19,7 @@ api.interceptors.response.use(
       if (typeof window !== 'undefined') {
         localStorage.removeItem('token');
         const path = window.location.pathname;
-        if (path !== '/login' && path !== '/register' && path !== '/') {
+        if (error.config?.url !== '/auth/session' && path !== '/login' && path !== '/register' && path !== '/') {
           window.location.href = '/login';
         }
       }

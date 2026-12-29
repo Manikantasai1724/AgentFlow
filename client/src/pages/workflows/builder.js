@@ -107,22 +107,23 @@ export default function WorkflowPromptBuilder() {
         </Head>
 
         {/* Page Header */}
-        <div className="mb-8">
+        {/* Page Header */}
+        <div className="mb-6 sm:mb-8">
           <span className="text-xs uppercase tracking-[0.2em] font-mono font-bold text-[var(--color-text-secondary)]">PROMPT COMPILER</span>
-          <h1 className="text-3xl font-bold tracking-tight text-[var(--color-text-primary)] mt-1">Generate Workflow Graph</h1>
-          <p className="text-[var(--color-text-secondary)] text-sm mt-1 font-medium">Describe your automation in plain English. Multi-Agent Compiler builds the visual DAG graph.</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-text-primary)] mt-1">Generate Workflow Graph</h1>
+          <p className="text-[var(--color-text-secondary)] text-xs sm:text-sm mt-1 font-medium">Describe your automation in plain English. Multi-Agent Compiler builds the visual DAG graph.</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
           {/* Prompt Input Area */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="saas-glass-card p-6 sm:p-8">
-              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[var(--color-border-subtle)]">
-                <div className="w-10 h-10 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] flex items-center justify-center">
-                  <Terminal size={18} />
+            <div className="saas-glass-card p-4 sm:p-6 lg:p-8">
+              <div className="flex items-center gap-3 mb-5 sm:mb-6 pb-4 border-b border-[var(--color-border-subtle)]">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] flex items-center justify-center shrink-0">
+                  <Terminal size={17} />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-[var(--color-text-primary)]">Natural Language Instruction</h2>
+                  <h2 className="text-lg sm:text-xl font-bold text-[var(--color-text-primary)]">Natural Language Instruction</h2>
                   <p className="text-xs text-[var(--color-text-secondary)]">State triggers, AI nodes, and action channels.</p>
                 </div>
               </div>
@@ -139,16 +140,16 @@ export default function WorkflowPromptBuilder() {
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   placeholder="e.g. Read new emails from Gmail. If sentiment is negative, post alert to Slack, else log details in Google Sheets."
-                  className="w-full h-40 p-4 text-sm text-[var(--color-text-primary)] bg-[var(--color-surface)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] transition-all font-mono leading-relaxed"
+                  className="w-full h-36 sm:h-40 p-3.5 sm:p-4 text-xs sm:text-sm text-[var(--color-text-primary)] bg-[var(--color-surface)] border border-[var(--color-border-subtle)] rounded-2xl focus:outline-none focus:border-[var(--color-text-primary)] transition-all font-mono leading-relaxed"
                   required
                 />
 
-                <div className="flex items-center justify-between pt-2">
-                  <span className="text-xs text-[var(--color-text-secondary)] font-mono">AgentFlow Compiler v2.4</span>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+                  <span className="text-[11px] sm:text-xs text-[var(--color-text-secondary)] font-mono text-center sm:text-left">AgentFlow Compiler v2.4</span>
                   <button
                     type="submit"
                     disabled={generating || !prompt.trim()}
-                    className="h-12 px-8 rounded-full bg-[var(--color-text-primary)] hover:opacity-90 disabled:opacity-50 text-[var(--color-canvas)] text-sm font-semibold flex items-center gap-2 transition-all shadow-md cursor-pointer"
+                    className="h-11 sm:h-12 px-6 sm:px-8 rounded-full bg-[var(--color-text-primary)] hover:opacity-90 disabled:opacity-50 text-[var(--color-canvas)] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer w-full sm:w-auto"
                   >
                     {generating ? (
                       <>
@@ -166,14 +167,14 @@ export default function WorkflowPromptBuilder() {
               </form>
 
               {/* Suggestions */}
-              <div className="mt-8 pt-6 border-t border-[var(--color-border-subtle)]">
+              <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-[var(--color-border-subtle)]">
                 <span className="text-xs font-mono font-bold text-[var(--color-text-secondary)] uppercase tracking-wider block mb-3">Try Prompt Presets</span>
                 <div className="space-y-2">
                   {suggestions.map((s, idx) => (
                     <button
                       key={idx}
                       onClick={() => setPrompt(s)}
-                      className="w-full p-3 rounded-xl bg-[var(--card-bg)] border border-[var(--color-border-subtle)] text-left text-xs text-[var(--color-text-primary)] hover:border-[var(--color-text-primary)] transition-all font-mono cursor-pointer"
+                      className="w-full p-2.5 sm:p-3 rounded-xl bg-[var(--card-bg)] border border-[var(--color-border-subtle)] text-left text-[11px] sm:text-xs text-[var(--color-text-primary)] hover:border-[var(--color-text-primary)] transition-all font-mono cursor-pointer break-words leading-relaxed"
                     >
                       "{s}"
                     </button>

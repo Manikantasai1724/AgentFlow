@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
+const cookieParser = require('cookie-parser');
 const compression = require('compression');
 const rateLimit = require('express-rate-limit');
 const config = require('./config/env');
@@ -25,8 +26,23 @@ app.use(
   })
 );
 
-// Request logger middleware
-app.use(morgan('dev'));
+// Authorization codes and state must never enter access logs.
+morgan.token('path', req => req.path);
+app.use(morgan(':method :path :status :response-time ms'));
+app.use(cookieParser());
+// CORS alone does not prevent cross-origin form submissions.
+app.use((req, res, next) => {
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) &&
+      ((req.headers.origin && req.headers.origin !== config.clientUrl) ||
+       (!req.headers.origin && req.headers['sec-fetch-site'] === 'cross-site'))) {
+    return res.status(403).json({ success: false, message: 'Untrusted request origin' });
+  }
+  next();
+});
+app.use('/api/auth', (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
 
 // Gzip compression middleware
 app.use(compression());

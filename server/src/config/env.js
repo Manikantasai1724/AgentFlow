@@ -4,13 +4,23 @@ const path = require('path');
 // Load environment variables from .env file
 dotenv.config({ path: path.join(__dirname, '../../.env') });
 
+const client = new URL(process.env.CLIENT_URL || 'http://localhost:3000');
+if (client.username || client.password || client.pathname !== '/' || client.search || client.hash ||
+    !(client.protocol === 'https:' || (client.protocol === 'http:' && process.env.NODE_ENV !== 'production' &&
+      ['localhost', '127.0.0.1', '[::1]'].includes(client.hostname)))) {
+  throw new Error('CLIENT_URL must be an HTTPS origin or a local development origin');
+}
+
 const config = {
   port: parseInt(process.env.PORT || '5000', 10),
   mongoUri: process.env.MONGO_URI || '',
   redisUrl: process.env.REDIS_URL || '',
   jwtSecret: process.env.JWT_SECRET || 'fallback_jwt_secret_key_change_me',
   credentialEncryptionKey: process.env.CREDENTIAL_ENCRYPTION_KEY || '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
-  clientUrl: process.env.CLIENT_URL || 'http://localhost:3000',
+  clientUrl: client.origin,
+  googleClientId: process.env.GOOGLE_CLIENT_ID?.trim(),
+  googleClientSecret: process.env.GOOGLE_CLIENT_SECRET?.trim(),
+  googleRedirectUri: process.env.GOOGLE_REDIRECT_URI?.trim(),
   openrouterApiKey: process.env.OPENROUTER_API_KEY || '',
   geminiApiKey: process.env.GEMINI_API_KEY || '',
 };

@@ -2,19 +2,15 @@ const jwt = require('jsonwebtoken');
 const config = require('../config/env');
 const User = require('../models/User');
 
-const protect = async (req, res, next) => {
-  let token;
+const { cookieName } = require('../services/sessionService');
 
-  if (
-    req.headers.authorization &&
-    req.headers.authorization.startsWith('Bearer')
-  ) {
+const protect = async (req, res, next) => {
+  const bearer = /^Bearer (\S+)$/.exec(req.get('Authorization') || '');
+  const token = bearer?.[1] || req.cookies[cookieName];
+  if (token) {
     try {
-      // Extract token from Bearer string
-      token = req.headers.authorization.split(' ')[1];
-      
       // Verify token
-      const decoded = jwt.verify(token, config.jwtSecret);
+      const decoded = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] });
       
       // Retrieve user from database (excluding password field)
       req.user = await User.findById(decoded.id);
@@ -24,7 +20,6 @@ const protect = async (req, res, next) => {
       
       return next();
     } catch (error) {
-      console.error('JWT Validation Error:', error.message);
       return res.status(401).json({ success: false, message: 'Not authorized, token failed' });
     }
   }

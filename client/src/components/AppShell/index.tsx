@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import useAuthStore from '../../store/authStore';
@@ -24,24 +24,24 @@ import {
   Moon
 } from 'lucide-react';
 import api from '../../utils/api';
+import { NotificationItem } from '../../types';
 
-export default function AppShell({ children }) {
+interface AppShellProps {
+  children: ReactNode;
+}
+
+export default function AppShell({ children }: AppShellProps) {
   const router = useRouter();
   const { user, logout } = useAuthStore();
   const { theme, toggleTheme } = useThemeStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [notifications, setNotifications] = useState([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
 
   // Collapsible Sidebar state
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedCollapse = localStorage.getItem('sidebar_collapsed') === 'true';
-      setIsSidebarCollapsed(savedCollapse);
-    }
-  }, []);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() =>
+    typeof window !== 'undefined' && localStorage.getItem('sidebar_collapsed') === 'true'
+  );
 
   const toggleSidebar = () => {
     const nextCollapse = !isSidebarCollapsed;
@@ -85,29 +85,34 @@ export default function AppShell({ children }) {
     }
   }, [user]);
 
-  const handleLogout = () => {
-    logout();
-    router.push('/login');
+  const handleLogout = async () => {
+    try {
+      await logout();
+      await router.replace('/login');
+    } catch {
+      window.alert('Could not sign out. Check your connection and try again.');
+    }
   };
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col font-sans transition-colors duration-300 relative selection:bg-[#181818] selection:text-[#FAF9F5]">
       {/* Top Header */}
-      <header className="sticky top-0 z-40 w-full border-b border-[var(--color-border-subtle)] bg-[var(--bg-canvas)]/90 backdrop-blur-md px-4 sm:px-8 py-3.5 flex items-center justify-between shadow-xs transition-colors duration-300">
-        <div className="flex items-center gap-4">
+      <header className="sticky top-0 z-40 w-full border-b border-[var(--color-border-subtle)] bg-[var(--bg-canvas)]/90 backdrop-blur-md px-3.5 sm:px-8 py-2.5 sm:py-3.5 flex items-center justify-between shadow-xs transition-colors duration-300">
+        <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="sm:hidden text-[var(--color-text-primary)] p-1.5 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)]"
+            className="sm:hidden text-[var(--color-text-primary)] p-2 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] cursor-pointer shrink-0"
+            aria-label="Toggle Navigation Menu"
           >
             {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
           
-          <Link href="/dashboard" className="flex items-center gap-3 group">
-            <div className="w-9 h-9 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] flex items-center justify-center font-mono text-xs font-bold shadow-xs">
+          <Link href="/dashboard" className="flex items-center gap-2.5 sm:gap-3 group shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] flex items-center justify-center font-mono text-xs font-bold shadow-xs">
               AF
             </div>
-            <span className="font-bold text-lg tracking-tight text-[var(--color-text-primary)]">
+            <span className="font-bold text-base sm:text-lg tracking-tight text-[var(--color-text-primary)]">
               AgentFlow
             </span>
           </Link>
@@ -119,11 +124,11 @@ export default function AppShell({ children }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {/* Global Theme Toggle Button */}
           <button
             onClick={toggleTheme}
-            className="w-9 h-9 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-card-soft)] flex items-center justify-center transition-all cursor-pointer shadow-xs"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-card-soft)] flex items-center justify-center transition-all cursor-pointer shadow-xs"
             aria-label="Toggle Theme"
             title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           >
@@ -133,7 +138,8 @@ export default function AppShell({ children }) {
           {/* Notifications Trigger */}
           <button
             onClick={() => setNotificationsOpen(true)}
-            className="relative p-2.5 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-card-soft)] transition-all cursor-pointer shadow-xs"
+            className="relative p-2 sm:p-2.5 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-card-soft)] transition-all cursor-pointer shadow-xs"
+            aria-label="View Notifications"
           >
             <Bell size={16} />
             {notifications.some(n => !n.read) && (
@@ -143,9 +149,9 @@ export default function AppShell({ children }) {
 
           {/* Profile Quick Info */}
           {user && (
-            <div className="flex items-center gap-3 border-l border-[var(--color-border-subtle)] pl-4">
+            <div className="flex items-center gap-2.5 sm:gap-3 border-l border-[var(--color-border-subtle)] pl-2.5 sm:pl-4">
               <div className="hidden lg:block text-right select-none">
-                <p className="text-xs font-bold text-[var(--color-text-primary)]">{user.name}</p>
+                <p className="text-xs font-bold text-[var(--color-text-primary)] leading-tight">{user.name}</p>
                 <div className="flex items-center gap-1 justify-end mt-0.5">
                   {user.role === 'admin' ? (
                     <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] bg-[var(--color-text-primary)] text-[var(--color-canvas)] font-mono uppercase font-bold">
@@ -158,8 +164,8 @@ export default function AppShell({ children }) {
                   )}
                 </div>
               </div>
-              <div className="w-9 h-9 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] flex items-center justify-center text-[var(--color-text-primary)] font-bold text-xs font-mono">
-                <User size={16} />
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] flex items-center justify-center text-[var(--color-text-primary)] font-bold text-xs font-mono">
+                <User size={15} />
               </div>
             </div>
           )}
@@ -272,11 +278,11 @@ export default function AppShell({ children }) {
           <div className="fixed inset-0 z-50 overflow-hidden">
             <div className="absolute inset-0 bg-black/40 backdrop-blur-xs transition-opacity" onClick={() => setNotificationsOpen(false)}></div>
 
-            <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-              <div className="w-screen max-w-md transform transition-all duration-300">
+            <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
+              <div className="w-full max-w-md transform transition-all duration-300">
                 <div className="h-full flex flex-col bg-[var(--bg-canvas)] border-l border-[var(--color-border-subtle)] shadow-2xl">
                   {/* Header */}
-                  <div className="px-6 py-5 border-b border-[var(--color-border-subtle)] flex items-center justify-between bg-[var(--color-surface)]">
+                  <div className="px-5 sm:px-6 py-4 sm:py-5 border-b border-[var(--color-border-subtle)] flex items-center justify-between bg-[var(--color-surface)]">
                     <div className="flex items-center gap-2">
                       <Bell className="text-[var(--color-text-primary)]" size={18} />
                       <h2 className="text-lg font-bold text-[var(--color-text-primary)]">Notifications</h2>

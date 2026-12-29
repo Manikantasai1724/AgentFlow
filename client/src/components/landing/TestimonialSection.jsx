@@ -2,23 +2,23 @@ import { motion } from 'framer-motion';
 
 export default function TestimonialSection() {
   return (
-    <section className="py-32 sm:py-48 px-6 max-w-[1100px] mx-auto text-center">
+    <section className="py-20 sm:py-32 lg:py-40 px-4 sm:px-6 max-w-[1100px] mx-auto text-center">
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="space-y-12"
+        className="space-y-8 sm:space-y-12"
       >
-        <span className="text-[var(--color-text-secondary)] text-3xl font-mono">“</span>
+        <span className="text-[var(--color-text-secondary)] text-2xl sm:text-3xl font-mono">“</span>
 
-        <h2 className="text-3xl sm:text-5xl lg:text-[46px] font-bold tracking-[-0.035em] text-[var(--color-text-primary)] leading-[1.2] text-balance">
+        <h2 className="text-2xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.035em] text-[var(--color-text-primary)] leading-[1.25] text-balance">
           "AgentFlow turned our complex multi-system operations into natural language prompts. Our agents execute, validate, and auto-heal broken workflows across Gmail, Slack, and Sheets without manual intervention."
         </h2>
 
         {/* Minimal Profile */}
-        <div className="inline-flex items-center gap-4 pt-4">
-          <div className="w-12 h-12 rounded-full bg-mesh-gold p-0.5 shadow-md">
+        <div className="inline-flex items-center gap-3 sm:gap-4 pt-2 sm:pt-4">
+          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-mesh-gold p-0.5 shadow-md shrink-0">
             <div className="w-full h-full rounded-full bg-[#181818] flex items-center justify-center text-white font-bold text-xs font-mono">
               EV
             </div>

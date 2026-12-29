@@ -19,7 +19,9 @@ import {
   Loader,
   CheckCircle,
   AlertCircle,
-  Terminal
+  Terminal,
+  Plus,
+  Sliders
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -38,6 +40,7 @@ export default function WorkflowBuilder() {
     error,
     setNodeState,
     resetNodeStates,
+    selectedNodeId,
   } = useWorkflowStore();
 
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -47,6 +50,16 @@ export default function WorkflowBuilder() {
   const [executionLogs, setExecutionLogs] = useState([]);
   const [logsPanelOpen, setLogsPanelOpen] = useState(false);
   const [isExecuting, setIsExecuting] = useState(false);
+
+  // Mobile drawer states
+  const [mobilePaletteOpen, setMobilePaletteOpen] = useState(false);
+  const [mobileConfigOpen, setMobileConfigOpen] = useState(false);
+
+  useEffect(() => {
+    if (selectedNodeId) {
+      setMobileConfigOpen(true);
+    }
+  }, [selectedNodeId]);
 
   useEffect(() => {
     if (id) {
@@ -218,11 +231,11 @@ export default function WorkflowBuilder() {
         {/* Builder Layout Container */}
         <div className="flex-1 flex flex-col -m-4 sm:-m-8 h-[calc(100vh-65px)] overflow-hidden bg-[var(--bg-canvas)]">
           {/* Top Toolbar */}
-          <div className="h-16 border-b border-[var(--color-border-subtle)] bg-[var(--bg-canvas)]/90 backdrop-blur-md px-6 flex items-center justify-between shrink-0 z-10">
-            <div className="flex items-center gap-4 min-w-0">
+          <div className="h-14 sm:h-16 border-b border-[var(--color-border-subtle)] bg-[var(--bg-canvas)]/90 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between shrink-0 z-10 gap-2">
+            <div className="flex items-center gap-2 sm:gap-4 min-w-0">
               <Link
                 href="/dashboard"
-                className="p-2 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-card-soft)] transition-colors"
+                className="p-1.5 sm:p-2 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-card-soft)] transition-colors shrink-0"
               >
                 <ChevronLeft size={16} />
               </Link>
@@ -233,14 +246,14 @@ export default function WorkflowBuilder() {
                   value={currentWorkflow?.name || ''}
                   onChange={(e) => updateLocalWorkflow({ name: e.target.value })}
                   placeholder="Untitled Workflow"
-                  className="bg-transparent border-b border-transparent hover:border-[var(--color-border-subtle)] focus:border-[var(--color-text-primary)] font-bold text-base text-[var(--color-text-primary)] focus:outline-none px-1 py-0.5 truncate w-48 sm:w-64 transition-colors"
+                  className="bg-transparent border-b border-transparent hover:border-[var(--color-border-subtle)] focus:border-[var(--color-text-primary)] font-bold text-sm sm:text-base text-[var(--color-text-primary)] focus:outline-none px-1 py-0.5 truncate w-28 sm:w-48 md:w-64 transition-colors"
                 />
-                <div className="flex items-center gap-2 mt-0.5 px-1 select-none">
+                <div className="flex items-center gap-1.5 sm:gap-2 mt-0.5 px-1 select-none">
                   <span className="text-[9px] text-[var(--color-text-secondary)] font-mono font-bold uppercase">
                     v{currentWorkflow?.version || 1}
                   </span>
                   <span className="w-1 h-1 rounded-full bg-[var(--color-border-subtle)]"></span>
-                  <span className="text-[9px] font-mono uppercase font-bold text-[var(--color-text-secondary)]">
+                  <span className="text-[9px] font-mono uppercase font-bold text-[var(--color-text-secondary)] truncate">
                     {currentWorkflow?.status || 'draft'}
                   </span>
                 </div>
@@ -248,7 +261,7 @@ export default function WorkflowBuilder() {
             </div>
 
             {/* Toolbar Actions */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {saveSuccess && (
                 <span className="hidden md:flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-300 font-mono font-bold bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-3 py-1 rounded-full select-none">
                   <CheckCircle size={12} /> Saved
@@ -258,16 +271,18 @@ export default function WorkflowBuilder() {
               <button
                 onClick={handleSave}
                 disabled={isExecuting}
-                className="h-10 px-4 rounded-full text-xs font-semibold border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-card-soft)] disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
+                className="h-9 sm:h-10 px-2.5 sm:px-4 rounded-full text-xs font-semibold border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-card-soft)] disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
+                title="Save Workflow"
               >
                 <Save size={14} />
-                <span className="hidden lg:inline">Save</span>
+                <span className="hidden md:inline">Save</span>
               </button>
 
               <button
                 onClick={handleDuplicate}
                 disabled={isExecuting}
-                className="h-10 px-4 rounded-full text-xs font-semibold border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-card-soft)] disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
+                className="h-9 sm:h-10 px-2.5 sm:px-4 rounded-full text-xs font-semibold border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-card-soft)] disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
+                title="Clone Workflow"
               >
                 <Copy size={14} />
                 <span className="hidden lg:inline">Clone</span>
@@ -276,7 +291,8 @@ export default function WorkflowBuilder() {
               <button
                 onClick={handleDelete}
                 disabled={isExecuting}
-                className="h-10 px-4 rounded-full text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300 disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
+                className="h-9 sm:h-10 px-2.5 sm:px-4 rounded-full text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300 disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
+                title="Delete Workflow"
               >
                 <Trash2 size={14} />
                 <span className="hidden lg:inline">Delete</span>
@@ -285,17 +301,17 @@ export default function WorkflowBuilder() {
               <button
                 onClick={handleExecute}
                 disabled={isExecuting}
-                className="h-10 px-5 rounded-full text-xs font-semibold bg-[var(--color-text-primary)] hover:opacity-90 disabled:opacity-60 text-[var(--color-canvas)] flex items-center gap-2 transition-all shadow-xs cursor-pointer"
+                className="h-9 sm:h-10 px-3.5 sm:px-5 rounded-full text-xs font-semibold bg-[var(--color-text-primary)] hover:opacity-90 disabled:opacity-60 text-[var(--color-canvas)] flex items-center gap-1.5 sm:gap-2 transition-all shadow-xs cursor-pointer"
               >
                 {isExecuting ? (
                   <>
-                    <Loader className="animate-spin" size={14} />
-                    <span>Running...</span>
+                    <Loader className="animate-spin" size={13} />
+                    <span className="hidden sm:inline">Running...</span>
                   </>
                 ) : (
                   <>
-                    <Play size={14} className="fill-current" />
-                    <span>Execute</span>
+                    <Play size={13} className="fill-current" />
+                    <span>Run</span>
                   </>
                 )}
               </button>
@@ -305,9 +321,58 @@ export default function WorkflowBuilder() {
           {/* Builder Canvas Area */}
           <div className="flex-1 flex overflow-hidden relative">
             <ReactFlowProvider>
-              <NodePalette />
+              {/* Desktop Palette (>= lg) */}
+              <div className="hidden lg:block shrink-0 h-full">
+                <NodePalette />
+              </div>
+
+              {/* Main Visual Canvas */}
               <WorkflowCanvas />
-              <NodeConfigPanel />
+
+              {/* Desktop Config Panel (>= lg) */}
+              <div className="hidden lg:block shrink-0 h-full">
+                <NodeConfigPanel />
+              </div>
+
+              {/* Mobile / Tablet Floating Action Pills (< lg) */}
+              <div className="lg:hidden absolute bottom-4 left-4 z-30 flex items-center gap-2">
+                <button
+                  onClick={() => setMobilePaletteOpen(true)}
+                  className="h-10 px-4 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] text-xs font-semibold flex items-center gap-1.5 shadow-xl shadow-black/25 cursor-pointer"
+                >
+                  <Plus size={15} />
+                  <span>Add Node</span>
+                </button>
+                {selectedNodeId && (
+                  <button
+                    onClick={() => setMobileConfigOpen(true)}
+                    className="h-10 px-4 rounded-full border border-[var(--color-border-subtle)] bg-[var(--card-bg)] text-[var(--color-text-primary)] backdrop-blur-md text-xs font-semibold flex items-center gap-1.5 shadow-xl cursor-pointer"
+                  >
+                    <Sliders size={14} />
+                    <span>Config Node</span>
+                  </button>
+                )}
+              </div>
+
+              {/* Mobile Palette Drawer (< lg) */}
+              {mobilePaletteOpen && (
+                <div className="lg:hidden fixed inset-0 z-50 flex">
+                  <div className="fixed inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setMobilePaletteOpen(false)}></div>
+                  <div className="relative z-10 w-72 max-w-[85vw] h-full shadow-2xl animate-fade-in">
+                    <NodePalette onClose={() => setMobilePaletteOpen(false)} />
+                  </div>
+                </div>
+              )}
+
+              {/* Mobile Config Drawer (< lg) */}
+              {mobileConfigOpen && selectedNodeId && (
+                <div className="lg:hidden fixed inset-0 z-50 flex justify-end">
+                  <div className="fixed inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setMobileConfigOpen(false)}></div>
+                  <div className="relative z-10 w-80 max-w-[90vw] h-full shadow-2xl animate-fade-in">
+                    <NodeConfigPanel onClose={() => setMobileConfigOpen(false)} />
+                  </div>
+                </div>
+              )}
             </ReactFlowProvider>
           </div>
 

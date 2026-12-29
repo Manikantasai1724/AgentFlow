@@ -1,9 +1,13 @@
-import { useEffect } from 'react';
+import React, { useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/router';
 import useAuthStore from '../../store/authStore';
 
+interface ProtectedRouteProps {
+  children: ReactNode;
+}
+
 // Router guard that wraps protected pages and redirects unauthenticated users
-export default function ProtectedRoute({ children }) {
+export default function ProtectedRoute({ children }: ProtectedRouteProps) {
   const router = useRouter();
   const { user, initialized, checkAuth } = useAuthStore();
 
@@ -31,5 +35,5 @@ export default function ProtectedRoute({ children }) {
     );
   }
 
-  return children;
+  return <>{children}</>;
 }
