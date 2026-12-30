@@ -1,20 +1,20 @@
 import { create } from 'zustand';
-import api from '../utils/api';
+import api, { apiErrorMessage } from '../utils/api';
 import { applyNodeChanges, applyEdgeChanges, addEdge, NodeChange, EdgeChange, Connection } from '@xyflow/react';
-import { Workflow, WorkflowNode, WorkflowEdge } from '@/types';
+import { Workflow, WorkflowNode, WorkflowEdge, WorkflowResponse, NodeStatus } from '@/types';
 
 interface WorkflowState {
   workflows: Workflow[];
   currentWorkflow: Workflow | null;
   selectedNodeId: string | null;
-  nodeStates: Record<string, 'PENDING' | 'RUNNING' | 'SUCCESS' | 'FAILED'>;
+  nodeStates: Record<string, NodeStatus>;
   loading: boolean;
   error: string | null;
 
   setError: (error: string | null) => void;
   clearError: () => void;
   setSelectedNodeId: (id: string | null) => void;
-  setNodeState: (nodeId: string, status: 'PENDING' | 'RUNNING' | 'SUCCESS' | 'FAILED') => void;
+  setNodeState: (nodeId: string, status: NodeStatus) => void;
   resetNodeStates: () => void;
   fetchWorkflows: () => Promise<void>;
   fetchWorkflowById: (id: string) => Promise<void>;
@@ -25,11 +25,11 @@ interface WorkflowState {
   deleteWorkflow: (id: string) => Promise<boolean>;
   setNodes: (nodes: WorkflowNode[]) => void;
   setEdges: (edges: WorkflowEdge[]) => void;
-  onNodesChange: (changes: NodeChange[]) => void;
+  onNodesChange: (changes: NodeChange<WorkflowNode>[]) => void;
   onEdgesChange: (changes: EdgeChange[]) => void;
   onConnect: (connection: Connection) => void;
   addNode: (node: WorkflowNode) => void;
-  updateNodeConfig: (nodeId: string, configUpdates: Record<string, any>) => void;
+  updateNodeConfig: (nodeId: string, configUpdates: Record<string, string | number>) => void;
 }
 
 const useWorkflowStore = create<WorkflowState>((set, get) => ({
@@ -50,10 +50,10 @@ const useWorkflowStore = create<WorkflowState>((set, get) => ({
   fetchWorkflows: async () => {
     set({ loading: true, error: null });
     try {
-      const response = await api.get('/workflows');
+      const response = await api.get<{ workflows: Workflow[] }>('/workflows');
       set({ workflows: response.data.workflows, loading: false });
-    } catch (err: any) {
-      const message = err.response?.data?.message || 'Failed to fetch workflows';
+    } catch (err) {
+      const message = apiErrorMessage(err, 'Failed to fetch workflows');
       set({ error: message, loading: false });
     }
   },
@@ -61,10 +61,10 @@ const useWorkflowStore = create<WorkflowState>((set, get) => ({
   fetchWorkflowById: async (id) => {
     set({ loading: true, error: null, currentWorkflow: null, selectedNodeId: null });
     try {
-      const response = await api.get(`/workflows/${id}`);
+      const response = await api.get<WorkflowResponse>(`/workflows/${id}`);
       set({ currentWorkflow: response.data.workflow, loading: false });
-    } catch (err: any) {
-      const message = err.response?.data?.message || 'Failed to fetch workflow details';
+    } catch (err) {
+      const message = apiErrorMessage(err, 'Failed to fetch workflow details');
       set({ error: message, loading: false });
     }
   },
@@ -72,15 +72,15 @@ const useWorkflowStore = create<WorkflowState>((set, get) => ({
   createWorkflow: async (name, description = '') => {
     set({ loading: true, error: null });
     try {
-      const response = await api.post('/workflows', { name, description });
+      const response = await api.post<WorkflowResponse>('/workflows', { name, description });
       const { workflow } = response.data;
       set((state) => ({
         workflows: [workflow, ...state.workflows],
         loading: false,
       }));
       return workflow;
-    } catch (err: any) {
-      const message = err.response?.data?.message || 'Failed to create workflow';
+    } catch (err) {
+      const message = apiErrorMessage(err, 'Failed to create workflow');
       set({ error: message, loading: false });
       return null;
     }
@@ -92,7 +92,7 @@ const useWorkflowStore = create<WorkflowState>((set, get) => ({
 
     set({ loading: true, error: null });
     try {
-      const response = await api.put(`/workflows/${currentWorkflow._id}`, {
+      const response = await api.put<WorkflowResponse>(`/workflows/${currentWorkflow._id}`, {
         name: currentWorkflow.name,
         description: currentWorkflow.description,
         status: currentWorkflow.status,
@@ -101,8 +101,8 @@ const useWorkflowStore = create<WorkflowState>((set, get) => ({
       });
       set({ currentWorkflow: response.data.workflow, loading: false });
       return true;
-    } catch (err: any) {
-      const message = err.response?.data?.message || 'Failed to save workflow';
+    } catch (err) {
+      const message = apiErrorMessage(err, 'Failed to save workflow');
       set({ error: message, loading: false });
       return false;
     }
@@ -119,15 +119,15 @@ const useWorkflowStore = create<WorkflowState>((set, get) => ({
   duplicateWorkflow: async (id) => {
     set({ loading: true, error: null });
     try {
-      const response = await api.post(`/workflows/${id}/duplicate`);
+      const response = await api.post<WorkflowResponse>(`/workflows/${id}/duplicate`);
       const { workflow } = response.data;
       set((state) => ({
         workflows: [workflow, ...state.workflows],
         loading: false,
       }));
       return workflow;
-    } catch (err: any) {
-      const message = err.response?.data?.message || 'Failed to duplicate workflow';
+    } catch (err) {
+      const message = apiErrorMessage(err, 'Failed to duplicate workflow');
       set({ error: message, loading: false });
       return null;
     }
@@ -144,8 +144,8 @@ const useWorkflowStore = create<WorkflowState>((set, get) => ({
         loading: false,
       }));
       return true;
-    } catch (err: any) {
-      const message = err.response?.data?.message || 'Failed to delete workflow';
+    } catch (err) {
+      const message = apiErrorMessage(err, 'Failed to delete workflow');
       set({ error: message, loading: false });
       return false;
     }
@@ -163,26 +163,26 @@ const useWorkflowStore = create<WorkflowState>((set, get) => ({
     }));
   },
 
-  onNodesChange: (changes: any[]) => {
+  onNodesChange: (changes) => {
     const { currentWorkflow } = get();
     if (!currentWorkflow) return;
     
     set({
       currentWorkflow: {
         ...currentWorkflow,
-        nodes: applyNodeChanges(changes, currentWorkflow.nodes as any[]) as unknown as WorkflowNode[],
+        nodes: applyNodeChanges(changes, currentWorkflow.nodes),
       },
     });
   },
 
-  onEdgesChange: (changes: any[]) => {
+  onEdgesChange: (changes) => {
     const { currentWorkflow } = get();
     if (!currentWorkflow) return;
 
     set({
       currentWorkflow: {
         ...currentWorkflow,
-        edges: applyEdgeChanges(changes, currentWorkflow.edges as any[]) as unknown as WorkflowEdge[],
+        edges: applyEdgeChanges(changes, currentWorkflow.edges),
       },
     });
   },
@@ -196,7 +196,7 @@ const useWorkflowStore = create<WorkflowState>((set, get) => ({
     set({
       currentWorkflow: {
         ...currentWorkflow,
-        edges: addEdge(animatedConnection, currentWorkflow.edges as any[]) as unknown as WorkflowEdge[],
+        edges: addEdge(animatedConnection, currentWorkflow.edges),
       },
     });
   },

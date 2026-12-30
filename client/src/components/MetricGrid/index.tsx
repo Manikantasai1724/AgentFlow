@@ -1,3 +1,4 @@
+import type { DashboardMetrics } from '@/types';
 import React from 'react';
 import { CheckCircle2, Play, Power, Zap, LucideIcon } from 'lucide-react';
 
@@ -8,7 +9,7 @@ interface MetricItem {
   icon: LucideIcon;
 }
 
-export default function MetricGrid({ data }: { data?: { totalWorkflows: number; activeWorkflows: number; activeRuns: string; successRate: string | null; totalExecutions: number } }) {
+export default function MetricGrid({ data }: { data?: DashboardMetrics }) {
   const metrics: MetricItem[] = [
     {
       name: 'Total Workflows',

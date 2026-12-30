@@ -63,7 +63,7 @@ export default function AppShell({ children }: AppShellProps) {
   useEffect(() => {
     async function fetchNotifications() {
       try {
-        const response = await api.get('/notifications');
+        const response = await api.get<{ success: boolean; notifications: NotificationItem[] }>('/notifications');
         if (response.data && response.data.success) {
           setNotifications(response.data.notifications);
         }

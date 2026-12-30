@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import api from '../utils/api';
+import api, { apiErrorMessage } from '../utils/api';
 import { User } from '@/types';
 
 interface AuthState {
@@ -27,12 +27,12 @@ const useAuthStore = create<AuthState>((set, get) => ({
   login: async (email, password) => {
     set({ loading: true, error: null });
     try {
-      const response = await api.post('/auth/login', { email, password });
+      const response = await api.post<{user: User}>('/auth/login', { email, password });
       localStorage.removeItem('token');
       set({ user: response.data.user, loading: false, initialized: true });
       return { success: true };
-    } catch (err: any) {
-      const message = err.response?.data?.message || err.response?.data?.errors?.[0]?.message || 'Login failed';
+    } catch (err) {
+      const message = apiErrorMessage(err, 'Login failed');
       set({ error: message, loading: false });
       return { success: false, error: message };
     }
@@ -41,12 +41,12 @@ const useAuthStore = create<AuthState>((set, get) => ({
   register: async (name, email, password, role = 'operator') => {
     set({ loading: true, error: null });
     try {
-      const response = await api.post('/auth/register', { name, email, password, role });
+      const response = await api.post<{user: User}>('/auth/register', { name, email, password, role });
       localStorage.removeItem('token');
       set({ user: response.data.user, loading: false, initialized: true });
       return { success: true };
-    } catch (err: any) {
-      const message = err.response?.data?.message || err.response?.data?.errors?.[0]?.message || 'Registration failed';
+    } catch (err) {
+      const message = apiErrorMessage(err, 'Registration failed');
       set({ error: message, loading: false });
       return { success: false, error: message };
     }
@@ -63,7 +63,7 @@ const useAuthStore = create<AuthState>((set, get) => ({
     set({ loading: true });
     const legacy = localStorage.getItem('token');
     try {
-      const response = await api.get('/auth/session', {
+      const response = await api.get<{ user?: User }>('/auth/session', {
         headers: legacy ? { Authorization: 'Bearer ' + legacy } : {},
       });
       localStorage.removeItem('token');

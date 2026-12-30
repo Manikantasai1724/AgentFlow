@@ -31,7 +31,7 @@ export default function NodeConfigPanel({ onClose }: NodeConfigPanelProps) {
     );
   }
 
-  const handleConfigChange = (key: string, value: any) => {
+  const handleConfigChange = (key: string, value: string | number) => {
     updateNodeConfig(node.id, { [key]: value });
   };
 

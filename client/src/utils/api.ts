@@ -2,6 +2,17 @@ import axios, { AxiosResponse, AxiosError } from 'axios';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
+interface ApiError {
+  message?: string;
+  errors?: { field?: string; message: string }[];
+}
+
+export function apiErrorMessage(error: unknown, fallback: string): string {
+  if (!axios.isAxiosError<ApiError>(error)) return fallback;
+  const data = error.response?.data;
+  return data?.message || data?.errors?.[0]?.message || fallback;
+}
+
 const api = axios.create({
   baseURL: API_URL,
   withCredentials: true,

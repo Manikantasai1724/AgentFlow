@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { Clock, BookOpen, Star } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
@@ -31,10 +32,12 @@ export function CourseCard({
       className="group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--card-border)] bg-[var(--card-bg)] shadow-sm hover:shadow-md transition-shadow"
     >
       <div className="relative aspect-[16/9] overflow-hidden bg-slate-100 dark:bg-slate-800">
-        <img 
-          src={imageUrl} 
-          alt={title} 
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" 
+        <Image
+          fill
+          unoptimized
+          src={imageUrl}
+          alt={title}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         {isPopular && (
           <div className="absolute top-3 right-3">
@@ -56,7 +59,7 @@ export function CourseCard({
               {duration}
             </div>
           </div>
-          
+
           <h3 className="text-lg font-bold leading-tight text-[var(--foreground)] mb-2 group-hover:text-[var(--accent-primary)] transition-colors">
             {title}
           </h3>

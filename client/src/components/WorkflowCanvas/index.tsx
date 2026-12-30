@@ -5,9 +5,7 @@ import {
   Controls,
   MiniMap,
   useReactFlow,
-  MarkerType,
-  Node,
-  Edge
+  MarkerType
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import useWorkflowStore from '../../store/workflowStore';
@@ -86,7 +84,7 @@ export default function WorkflowCanvas() {
     [screenToFlowPosition, addNode, isDark]
   );
 
-  const onNodeClick = useCallback((_event: MouseEvent, node: Node) => {
+  const onNodeClick = useCallback((_event: MouseEvent, node: WorkflowNode) => {
     setSelectedNodeId(node.id);
   }, [setSelectedNodeId]);
 
@@ -134,11 +132,11 @@ export default function WorkflowCanvas() {
 
   return (
     <div className="flex-1 h-full relative bg-[var(--bg-canvas)]" ref={reactFlowWrapper}>
-      <ReactFlow
-        nodes={nodesWithSelection as Node[]}
-        edges={edges as Edge[]}
-        onNodesChange={onNodesChange as any}
-        onEdgesChange={onEdgesChange as any}
+      <ReactFlow<WorkflowNode>
+        nodes={nodesWithSelection}
+        edges={edges}
+        onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         onDragOver={onDragOver}
         onDrop={onDrop}

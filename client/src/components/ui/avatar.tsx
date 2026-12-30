@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import Image, { type ImageProps } from "next/image"
 import { cn } from "@/lib/utils"
 
 const Avatar = React.forwardRef<
@@ -20,9 +21,13 @@ Avatar.displayName = "Avatar"
 
 const AvatarImage = React.forwardRef<
   HTMLImageElement,
-  React.ImgHTMLAttributes<HTMLImageElement>
->(({ className, ...props }, ref) => (
-  <img
+  ImageProps
+>(({ className, alt, ...props }, ref) => (
+  <Image
+    alt={alt}
+    width={40}
+    height={40}
+    unoptimized
     ref={ref}
     className={cn("aspect-square h-full w-full object-cover", className)}
     {...props}

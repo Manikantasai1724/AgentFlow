@@ -14,7 +14,7 @@ export default function TestimonialSection() {
         <span className="text-[var(--color-text-secondary)] text-2xl sm:text-3xl font-mono">“</span>
 
         <h2 className="text-2xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.035em] text-[var(--color-text-primary)] leading-[1.25] text-balance">
-          &quot;AgentFlow turned our complex multi-system operations into natural language prompts. Our agents execute, validate, and auto-heal broken workflows across Gmail, Slack, and Sheets without manual intervention.&quot;
+          &ldquo;AgentFlow turned our complex multi-system operations into natural language prompts. Our agents execute, validate, and auto-heal broken workflows across Gmail, Slack, and Sheets without manual intervention.&rdquo;
         </h2>
 
         {/* Minimal Profile */}

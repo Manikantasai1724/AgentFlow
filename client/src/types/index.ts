@@ -1,3 +1,5 @@
+import type { Edge, Node } from '@xyflow/react';
+
 export interface User {
   id: string;
   name: string;
@@ -9,25 +11,12 @@ export interface User {
 export interface WorkflowNodeData extends Record<string, unknown> {
   label: string;
   type: string;
-  config?: Record<string, any>;
+  config?: Record<string, string | number>;
 }
 
-export interface WorkflowNode {
-  id: string;
-  type?: string;
-  position: { x: number; y: number };
-  data: WorkflowNodeData;
-  style?: Record<string, any>;
-}
-
-export interface WorkflowEdge {
-  id: string;
-  source: string;
-  target: string;
-  animated?: boolean;
-  style?: Record<string, any>;
-  markerEnd?: Record<string, any>;
-}
+export type WorkflowNode = Node<WorkflowNodeData>;
+export type WorkflowEdge = Edge;
+export type NodeStatus = 'PENDING' | 'RUNNING' | 'RETRYING' | 'SUCCESS' | 'FAILED';
 
 export interface Workflow {
   _id: string;
@@ -35,37 +24,75 @@ export interface Workflow {
   description?: string;
   nodes: WorkflowNode[];
   edges: WorkflowEdge[];
-  prompt?: string;
-  status?: 'draft' | 'active' | 'paused' | 'archived';
+  trigger?: { type: string; config?: Record<string, unknown> };
+  tags?: string[];
+  version: number;
+  status: 'draft' | 'active' | 'paused' | 'archived';
   createdAt?: string;
   updatedAt?: string;
 }
 
+export type WorkflowDraft = Omit<Workflow, '_id' | 'version' | 'status'>;
+export interface WorkflowResponse {
+  success: boolean;
+  workflow: Workflow;
+}
+
 export interface ExecutionLog {
-  timestamp: string;
-  nodeId?: string;
-  agent?: string;
-  status: 'PENDING' | 'RUNNING' | 'SUCCESS' | 'FAILED';
+  _id: string;
+  createdAt: string;
+  nodeId?: string | null;
+  agent: 'planner' | 'execution' | 'validation' | 'recovery' | 'monitoring';
+  level: 'info' | 'success' | 'warning' | 'error';
   message: string;
 }
 
+export type ExecutionStatus = 'PENDING' | 'RUNNING' | 'RETRYING' | 'COMPLETED' | 'FAILED' | 'PAUSED' | 'CANCELLED';
+
 export interface Execution {
   _id: string;
-  workflowId: string;
-  workflowName?: string;
-  status: 'RUNNING' | 'SUCCESS' | 'FAILED';
-  logs: ExecutionLog[];
-  startedAt: string;
-  completedAt?: string;
-  durationMs?: number;
+  workflow: Pick<Workflow, '_id' | 'name'>;
+  status: ExecutionStatus;
+  createdAt: string;
+  duration: number;
+  retryCount: number;
 }
 
-export interface Integration {
-  id: string;
+export interface Timeline {
+  workflowId: string;
+  status: ExecutionStatus;
+  logs: ExecutionLog[];
+}
+
+export interface DashboardMetrics {
+  totalWorkflows: number;
+  activeWorkflows: number;
+  totalExecutions: number;
+  activeRuns: string;
+  successRate: string | null;
+  recentWorkflowActivity: ExecutionLog[];
+}
+
+export interface DashboardData {
+  workflows: (Pick<Workflow, '_id' | 'name' | 'status' | 'description'> & {
+    successRate: string | null;
+    lastRun: string | null;
+  })[];
+  metrics: DashboardMetrics;
+}
+
+export interface SettingsData {
   name: string;
-  type: string;
+  notifications: Record<'success' | 'failure' | 'warning', boolean>;
+  providers: Record<'openrouter' | 'gemini' | 'encryptionKey', 'Configured' | 'Missing'>;
+}
+
+export type Provider = 'gmail' | 'sheets' | 'slack' | 'discord';
+export interface Integration {
+  provider: Provider;
   connected: boolean;
-  updatedAt: string;
+  email: string | null;
+  connectedAt: string | null;
 }
 
 export interface NotificationItem {

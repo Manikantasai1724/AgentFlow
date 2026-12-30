@@ -49,7 +49,7 @@ The application uses the Next.js Pages Router. The root / page redirects authent
 
 Complete Specification - Backend Architecture and Database Collections
 Backend Architecture
-The routes layer handles HTTP routing, request validation via express-validator, and middleware composition (auth, validation, error handler). The controllers layer handles request parsing and response shaping only - it never talks to Mongo directly. The services layer owns business logic: workflow CRUD, execution lifecycle, integration token management, retry classification, notification creation, AI generation, and log aggregation. The agents layer holds the planner, execution, validation, recovery, monitoring, and orchestrator modules. The integrations layer wraps each third-party SDK behind a common interface defined in baseIntegration.js. The queues layer wraps BullMQ and Redis. The config layer centralizes environment loading, Mongo connection (with in-memory fallback), and Socket.IO bootstrapping.
+The routes layer handles HTTP routing, request validation via express-validator, and middleware composition (auth, validation, error handler). The controllers layer handles request parsing and response shaping only - it never talks to Mongo directly. The services layer owns business logic: workflow CRUD, execution lifecycle, integration token management, retry classification, notification creation, AI generation, and log aggregation. The agents layer holds the planner, execution, validation, recovery, monitoring, and orchestrator modules. The integrations layer wraps each third-party SDK behind a common interface defined in baseIntegration.ts. The queues layer wraps BullMQ and Redis. The config layer centralizes environment loading, Mongo connection (with in-memory fallback), and Socket.IO bootstrapping.
 
 Database Collections
 • Users - stores authenticated platform users with name, email, hashed password using select: false, role-based access control (admin | operator), last login tracking, JWT authentication support, account activity timestamps, and secure credential management
@@ -131,7 +131,7 @@ client/└── src/    ├── components/    │   ├── AppShell/    �
 Expand
 Backend Structure
 1234567891011
-server/└── src/    ├── config/    │   ├── env.js    │   ├── db.js    │   └── socket.js    │    ├── routes/    │   ├── authRoutes.js    │   ├── workflowRoutes.js    │   ├── executionRoutes.js 
+server/└── src/    ├── config/    │   ├── env.ts    │   ├── db.ts    │   └── socket.ts    │    ├── routes/    │   ├── authRoutes.ts    │   ├── workflowRoutes.ts    │   ├── executionRoutes.ts
 Expand
 Development Phases
 • Phase 1 - implements frontend and backend project initialization with Next.js and Express setup, MongoDB database connection with in-memory fallback support, JWT authentication flow, protected route middleware, Zustand auth persistence, AppShell layout structure, environment configuration, and secure authentication handling
